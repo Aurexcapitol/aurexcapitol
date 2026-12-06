@@ -19,7 +19,8 @@
     "db:stop": "supabase stop",
     "db:test": "supabase test db",
     "db:lint": "supabase db lint --level warning",
-    "admin:root": "node --env-file=.env.local scripts/bootstrap-admin.mjs"
+    "admin:root": "node --env-file=.env.local scripts/bootstrap-admin.mjs",
+    "env:push": "node scripts/env-push.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

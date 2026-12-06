@@ -44,7 +44,7 @@ export async function reportServerError(
   const err = serializeError(error);
   log.error("server.error", { ...context, err });
 
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return;
+  if (!process.env.SUPABASE_SECRET_KEY && !process.env.SUPABASE_SERVICE_ROLE_KEY) return;
   if (!shouldAlert(fingerprint(err.message, context.where), Date.now())) return;
   try {
     await createAdminClient()

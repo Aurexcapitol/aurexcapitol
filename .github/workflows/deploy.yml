@@ -1,0 +1,89 @@
+# Production pipeline. The production .env is never stored in the repo: it is
+# rebuilt on every run from the GitHub environment "production"
+# (Settings > Environments > production), which `npm run env:push` fills from
+# a local .env.production. Public values are variables, the rest are secrets.
+name: Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, lint, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  build:
+    name: Build with production settings
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Write .env.production from the production environment
+        env:
+          ENV_SECRETS: ${{ toJSON(secrets) }}
+          ENV_VARS: ${{ toJSON(vars) }}
+        run: >
+          node scripts/write-env.mjs .env.production
+          --require NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+
+      - name: Build
+        env:
+          APP_VERSION: ${{ github.sha }}
+        run: npm run build
+
+      - name: Check settings the running server needs
+        # Reported, not fatal, until the deploy job ships the build (B12).
+        env:
+          ENV_SECRETS: ${{ toJSON(secrets) }}
+          ENV_VARS: ${{ toJSON(vars) }}
+        run: |
+          node scripts/write-env.mjs /tmp/runtime.env \
+            --require SUPABASE_SECRET_KEY,CRON_SECRET,NEXT_PUBLIC_APP_URL \
+            || echo "::warning::Production settings incomplete. Add the missing ones with npm run env:push."
+          rm -f /tmp/runtime.env
+
+      - name: Package the standalone server (without any .env file)
+        run: |
+          rm -f .next/standalone/.env*
+          cp -r public .next/standalone/public
+          mkdir -p .next/standalone/.next && cp -r .next/static .next/standalone/.next/static
+          tar -czf release.tgz -C .next/standalone .
+          if tar -tzf release.tgz | grep -qE '(^|/)\.env'; then
+            echo "::error::An .env file ended up in the release"; exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.sha }}
+          path: release.tgz
+          retention-days: 7
+
+      - name: Remove the generated env file
+        if: always()
+        run: rm -f .env.production

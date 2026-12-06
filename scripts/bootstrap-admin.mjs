@@ -12,7 +12,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 const email = process.env.ROOT_ADMIN_EMAIL?.trim().toLowerCase();
 const password = process.env.ROOT_ADMIN_PASSWORD;
 const name = process.env.ROOT_ADMIN_NAME?.trim() || "Root Admin";
@@ -24,7 +24,9 @@ function fail(message) {
 }
 
 if (!url || !serviceKey)
-  fail("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.");
+  fail(
+    "NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) are required.",
+  );
 if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
   fail("set ROOT_ADMIN_EMAIL to a valid email.");
 if (!password) fail("set ROOT_ADMIN_PASSWORD.");

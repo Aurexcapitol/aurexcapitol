@@ -6,6 +6,8 @@ import { z } from "zod";
  * literal `process.env.NEXT_PUBLIC_*` expressions.
  */
 
+// Supabase's new API keys (sb_publishable_… / sb_secret_…) and the legacy JWT
+// keys (anon / service_role) are interchangeable here; the new names win.
 const publicSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
@@ -39,7 +41,8 @@ export function publicEnv(): PublicEnv {
   if (publicCache) return publicCache;
   const parsed = publicSchema.safeParse({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || undefined,
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME || undefined,
   });
@@ -50,6 +53,11 @@ export function publicEnv(): PublicEnv {
   return publicCache;
 }
 
+/** The server key: SUPABASE_SECRET_KEY (sb_secret_…) or the legacy service_role JWT. */
+export function serviceKey(): string | undefined {
+  return process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || undefined;
+}
+
 /** Server-only secrets. Importing modules must also import "server-only". */
 export function serverEnv(): ServerEnv {
   if (typeof window !== "undefined") {
@@ -58,6 +66,7 @@ export function serverEnv(): ServerEnv {
   if (serverCache) return serverCache;
   const parsed = serverSchema.safeParse({
     ...process.env,
+    SUPABASE_SERVICE_ROLE_KEY: serviceKey(),
     CRON_SECRET: process.env.CRON_SECRET || undefined,
   });
   if (!parsed.success) {

@@ -12,13 +12,15 @@ const startedAt = new Date().toISOString();
  */
 export async function GET() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   let db: "ok" | "unreachable" | "not_configured" = "not_configured";
   if (url && key) {
     try {
       const res = await fetch(`${url}/rest/v1/system_settings?select=id&limit=1`, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        // New sb_publishable_ keys go in `apikey` only; they are not JWTs.
+        headers: { apikey: key },
         cache: "no-store",
         signal: AbortSignal.timeout(3000),
       });
