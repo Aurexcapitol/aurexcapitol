@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "../styles/swiss.css";
+
+/*
+ * Aurex design tokens (spec 2.1): dark-mode institutional private-wealth.
+ * obsidian canvas, elevated cards, 1px slate borders,
+ * emerald = active yield / approved, amber = pending / paused.
+ * The product is dark-only by design.
+ */
+@theme {
+  --color-canvas: #090d16;
+  --color-surface: #111827;
+  --color-surface-2: #172033;
+  --color-surface-3: #1e293b;
+  --color-line: #1e293b;
+  --color-line-strong: #334155;
+
+  --color-fg: #e5e7eb;
+  --color-fg-strong: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-subtle: #64748b;
+
+  --color-emerald: #10b981;
+  --color-emerald-soft: rgb(16 185 129 / 0.12);
+  --color-amber: #f59e0b;
+  --color-amber-soft: rgb(245 158 11 / 0.12);
+  --color-danger: #ef4444;
+  --color-danger-soft: rgb(239 68 68 / 0.12);
+  --color-info: #38bdf8;
+  --color-info-soft: rgb(56 189 248 / 0.12);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 0.875rem;
+
+  /* Motion (animate skill): strong curves; built-in CSS easings are too weak. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/*
+ * Swiss grid roles (src/styles/swiss.css). They switch between light and
+ * dark inside any .swiss subtree: the landing page and the portal shell.
+ */
+@theme inline {
+  --color-paper: var(--l-paper);
+  --color-ink: var(--l-ink);
+  --color-ink-2: var(--l-ink-2);
+  --color-ink-3: var(--l-ink-3);
+  --color-rule: var(--l-rule);
+  --color-rule-strong: var(--l-rule-strong);
+  --color-signal: var(--l-signal);
+  --color-signal-mark: var(--l-signal-mark);
+  --color-signal-wash: var(--l-signal-wash);
+  --color-caution: var(--l-caution);
+  --color-critical: var(--l-critical);
+  --color-caution-wash: color-mix(in srgb, var(--l-caution) 12%, transparent);
+  --color-critical-wash: color-mix(in srgb, var(--l-critical) 10%, transparent);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-fg);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Money always uses aligned digits. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Room for the fixed mobile bottom nav plus the iOS home indicator. */
+.pb-bottom-nav {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-emerald);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

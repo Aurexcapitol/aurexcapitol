@@ -1,0 +1,357 @@
+/*
+ * Swiss International grid (Vignelli), light + dark. Shared by the landing
+ * page and the investor/admin portal: any subtree with class "swiss" gets
+ * these roles. One typeface (Geist), hierarchy by size, square corners, no
+ * shadows, hairline rules. Emerald is reserved for live/positive data, amber
+ * and red for states only, never decoration.
+ */
+
+/* ---- Theme roles ------------------------------------------------------ */
+.swiss,
+html:has(.swiss) {
+  /* Dark (default; the product's native mode) */
+  --l-paper: #090d16;
+  --l-ink: #f8fafc;
+  --l-ink-2: #94a3b8;
+  --l-ink-3: #7d8ba1; /* 5.5:1 on paper: legible at 12px */
+  --l-rule: #1e293b;
+  --l-rule-strong: #334155;
+  --l-grid: rgb(148 163 184 / 0.07);
+  --l-signal: #34d399; /* emerald as text on dark */
+  --l-signal-mark: #10b981; /* emerald as a mark (validated vs paper) */
+  --l-signal-wash: rgb(16 185 129 / 0.1);
+  --l-caution: #f59e0b;
+  --l-critical: #f87171;
+  color-scheme: dark;
+}
+
+/* Light: explicit choice, or the system preference when none is saved */
+html[data-theme="light"]:has(.swiss),
+html[data-theme="light"] .swiss {
+  --l-paper: #ffffff;
+  --l-ink: #090d16;
+  --l-ink-2: #475569;
+  --l-ink-3: #64748b; /* 4.8:1 on white */
+  --l-rule: #e2e8f0;
+  --l-rule-strong: #cbd5e1;
+  --l-grid: rgb(15 23 42 / 0.05);
+  --l-signal: #047857; /* emerald-700 as text: 5.5:1 on white */
+  --l-signal-mark: #059669; /* validated vs white */
+  --l-signal-wash: rgb(5 150 105 / 0.08);
+  --l-caution: #b45309;
+  --l-critical: #b91c1c;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]):has(.swiss),
+  html:not([data-theme]) .swiss {
+    --l-paper: #ffffff;
+    --l-ink: #090d16;
+    --l-ink-2: #475569;
+    --l-ink-3: #64748b;
+    --l-rule: #e2e8f0;
+    --l-rule-strong: #cbd5e1;
+    --l-grid: rgb(15 23 42 / 0.05);
+    --l-signal: #047857;
+    --l-signal-mark: #059669;
+    --l-signal-wash: rgb(5 150 105 / 0.08);
+    --l-caution: #b45309;
+    --l-critical: #b91c1c;
+    color-scheme: light;
+  }
+}
+
+html:has(.swiss),
+html:has(.swiss) body {
+  background: var(--l-paper);
+  color: var(--l-ink);
+}
+
+.swiss {
+  background: var(--l-paper);
+  color: var(--l-ink);
+  font-feature-settings: "tnum" 1;
+}
+
+.swiss :focus-visible {
+  outline: 2px solid var(--l-ink);
+  outline-offset: 2px;
+}
+
+.swiss p,
+.swiss li,
+.swiss dd {
+  text-wrap: pretty;
+}
+
+/* Components sit in Tailwind`s components layer so utilities (hidden,
+   md:hidden, w-full, px-*) can still override them. */
+@layer components {
+  /* ---- Type scale: size carries hierarchy; tracking tightens with size --- */
+  .t-signature {
+    font-size: clamp(3.75rem, 7.2vw, 6.25rem);
+    white-space: nowrap;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+  }
+
+  .t-hero {
+    font-size: clamp(2.75rem, 6.2vw, 4.5rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .t-section {
+    font-size: clamp(2rem, 4.2vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .t-index {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  /* ---- The grid, drawn: 4 columns on phones, 12 from md ------------------ */
+  .l-columns {
+    --cols: 4;
+    --gap: 16px;
+    background-image: linear-gradient(to right, var(--l-grid) 1px, transparent 1px);
+    background-size: calc((100% + var(--gap)) / var(--cols)) 100%;
+    box-shadow: inset -1px 0 0 var(--l-grid);
+  }
+
+  @media (min-width: 768px) {
+    .l-columns {
+      --cols: 12;
+      --gap: 24px;
+    }
+  }
+
+  /* ---- Buttons: square, inverted ink; emerald stays for data ------------ */
+  .l-btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 1.25rem;
+    border: 1px solid var(--l-ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 160ms var(--ease-out);
+  }
+
+  .l-btn:active {
+    transform: scale(0.97);
+  }
+
+  .l-btn--primary {
+    background: var(--l-ink);
+    color: var(--l-paper);
+  }
+
+  .l-btn--secondary {
+    background: transparent;
+    color: var(--l-ink);
+  }
+
+  .l-btn--quiet {
+    border-color: transparent;
+    background: transparent;
+    color: var(--l-ink-2);
+  }
+
+  .l-btn--lg {
+    min-height: 52px;
+    padding: 0 1.5rem;
+    font-size: 1rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .l-btn--primary:hover {
+      background: var(--l-ink-2);
+      border-color: var(--l-ink-2);
+    }
+
+    .l-btn--secondary:hover {
+      background: var(--l-ink);
+      color: var(--l-paper);
+    }
+
+    .l-btn--quiet:hover {
+      color: var(--l-ink);
+    }
+
+    .l-link:hover {
+      color: var(--l-ink);
+    }
+  }
+
+  .l-btn[aria-disabled] {
+    border-color: var(--l-rule-strong);
+    color: var(--l-ink-3);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .l-btn:active {
+      transform: none;
+    }
+  }
+
+  /* ---- Hero ledger: 30 day cells ---------------------------------------- */
+  .day-cells {
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .day-cells > span {
+    height: 18px;
+    background: var(--l-rule);
+  }
+
+  .day-cells > span[data-on] {
+    background: var(--l-signal-mark);
+  }
+
+  /* ---- Mobile nav sheet (native <dialog>) -------------------------------- */
+  .nav-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 85dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--l-rule-strong);
+    background: var(--l-paper);
+    color: var(--l-ink);
+    transform: translateY(100%);
+    transition:
+      transform 320ms var(--ease-drawer),
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+
+  .nav-sheet[open] {
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    .nav-sheet[open] {
+      transform: translateY(100%);
+    }
+  }
+
+  .nav-sheet::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background-color 320ms ease,
+      overlay 320ms allow-discrete,
+      display 320ms allow-discrete;
+  }
+
+  .nav-sheet[open]::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  @starting-style {
+    .nav-sheet[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-sheet,
+    .nav-sheet[open] {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* Square native select */
+  .l-select {
+    min-height: 44px;
+    width: 100%;
+    border: 1px solid var(--l-rule-strong);
+    border-radius: 0;
+    background: var(--l-paper);
+    color: var(--l-ink);
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .l-input {
+    min-height: 44px;
+    width: 100%;
+    border: 1px solid var(--l-rule-strong);
+    border-radius: 0;
+    background: var(--l-paper);
+    color: var(--l-ink);
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .l-input:focus-visible,
+  .l-select:focus-visible {
+    outline: 2px solid var(--l-ink);
+    outline-offset: -1px;
+  }
+
+  /* ---- Confirmation dialog (native <dialog>): fades and settles in ------ */
+  .exit-dialog {
+    width: min(480px, calc(100% - 2rem));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--l-rule-strong);
+    background: var(--l-paper);
+    color: var(--l-ink);
+    opacity: 0;
+    transform: scale(0.97);
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  .exit-dialog[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .exit-dialog[open] {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  .exit-dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exit-dialog,
+    .exit-dialog[open] {
+      transform: none;
+    }
+  }
+}
