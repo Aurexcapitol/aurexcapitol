@@ -25,8 +25,8 @@ export function ShareLink({ link, code }: { link: string; code: string }) {
   async function share() {
     try {
       await navigator.share({
-        title: "Aurex Capital",
-        text: "Join me on Aurex Capital. Returns are variable and capital is at risk.",
+        title: "Aurex Capitol",
+        text: "Join me on Aurex Capitol. Returns are variable and capital is at risk.",
         url: link,
       });
     } catch {

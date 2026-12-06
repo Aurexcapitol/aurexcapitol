@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderEmail } from "./email-templates";
 import { formatAlert } from "./telegram-format";
 
-const opts = { appUrl: "https://app.example.com", appName: "Aurex Capital" };
+const opts = { appUrl: "https://app.example.com", appName: "Aurex Capitol" };
 
 describe("renderEmail", () => {
   it("renders a withdrawal request with amounts, wallet and an absolute link", () => {

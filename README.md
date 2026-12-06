@@ -1,4 +1,4 @@
-# Aurex Capital — Investor Portal
+# Aurex Capitol — Investor Portal
 
 Mobile-first PWA for managed crypto profit-sharing: marketing site, investor workspace and admin command center.
 Next.js 16 (App Router) + Supabase (Postgres, Auth, private Storage), deployed to an Ubuntu VPS.

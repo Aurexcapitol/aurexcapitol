@@ -86,12 +86,12 @@ export function AppShell({
           <Link href={home} className="flex min-w-0 items-baseline gap-2">
             {collapsed ? (
               <span className="text-ink text-lg font-medium tracking-[-0.02em]">
-                A<span className="sr-only">urex Capital, home</span>
+                A<span className="sr-only">urex Capitol, home</span>
               </span>
             ) : (
               <>
                 <span className="text-ink truncate text-lg font-medium tracking-[-0.02em]">
-                  Aurex Capital
+                  Aurex Capitol
                 </span>
                 {variant === "admin" ? <span className="text-caution t-index">Admin</span> : null}
                 <span className="sr-only">, home</span>
@@ -162,7 +162,7 @@ export function AppShell({
         {/* Top bar */}
         <header className="border-rule bg-paper sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 md:h-16 md:px-8">
           <Link href={home} className="md:hidden">
-            <span className="text-ink text-base font-medium tracking-[-0.02em]">Aurex Capital</span>
+            <span className="text-ink text-base font-medium tracking-[-0.02em]">Aurex Capitol</span>
             <span className="sr-only">, home</span>
           </Link>
           <div className="hidden md:block" />

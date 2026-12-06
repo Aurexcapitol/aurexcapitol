@@ -284,8 +284,8 @@
       // },
 
       "template": {
-        "confirmation": { "subject": "Confirm your Aurex Capital email", "content_path": "./supabase/templates/confirmation.html" },
-        "recovery": { "subject": "Reset your Aurex Capital password", "content_path": "./supabase/templates/recovery.html" },
+        "confirmation": { "subject": "Confirm your Aurex Capitol email", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Reset your Aurex Capitol password", "content_path": "./supabase/templates/recovery.html" },
         "email_change": { "subject": "Confirm your new email", "content_path": "./supabase/templates/email_change.html" }
       },
 

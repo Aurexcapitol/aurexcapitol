@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const appName = process.env.NEXT_PUBLIC_APP_NAME || "Aurex Capital";
+const appName = process.env.NEXT_PUBLIC_APP_NAME || "Aurex Capitol";
 
 export const metadata: Metadata = {
   title: { default: appName, template: `%s · ${appName}` },

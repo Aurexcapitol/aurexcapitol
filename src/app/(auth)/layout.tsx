@@ -32,7 +32,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
       <header className="border-rule border-b">
         <div className="mx-auto flex h-16 max-w-[1248px] items-center justify-between px-6">
           <Link href="/" className="text-ink text-lg font-medium tracking-[-0.02em]">
-            Aurex Capital
+            Aurex Capitol
           </Link>
           <ThemeToggle className="l-btn l-btn--quiet px-3" />
         </div>

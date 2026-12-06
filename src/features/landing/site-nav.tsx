@@ -46,7 +46,7 @@ export function SiteNav() {
           href="/"
           className="text-ink col-span-6 text-lg font-medium tracking-[-0.02em] md:col-span-3"
         >
-          Aurex Capital
+          Aurex Capitol
         </Link>
 
         <ul className="col-span-6 hidden items-center gap-6 md:flex">
@@ -95,7 +95,7 @@ export function SiteNav() {
         onClick={(e) => e.target === e.currentTarget && close()}
       >
         <div className="border-rule flex h-16 items-center justify-between border-b px-6">
-          <span className="text-ink text-lg font-medium tracking-[-0.02em]">Aurex Capital</span>
+          <span className="text-ink text-lg font-medium tracking-[-0.02em]">Aurex Capitol</span>
           <button
             type="button"
             onClick={close}

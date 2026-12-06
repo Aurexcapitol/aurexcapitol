@@ -651,7 +651,7 @@ export function SiteFooter({ footer }: { footer: LandingData["footer"] }) {
     <footer className="border-ink border-t-2">
       <div className={cn(CONTAINER, GRID, "py-14")}>
         <div className="col-span-4 md:col-span-6">
-          <p className="text-ink text-2xl font-medium tracking-[-0.02em]">Aurex Capital</p>
+          <p className="text-ink text-2xl font-medium tracking-[-0.02em]">Aurex Capitol</p>
           <p className="text-ink-3 mt-2 text-sm">
             {footer.entity ?? "[Registered operating entity]"} ·{" "}
             {footer.jurisdiction ?? "[Jurisdiction]"}
@@ -686,7 +686,7 @@ export function SiteFooter({ footer }: { footer: LandingData["footer"] }) {
       </div>
       <div className="border-rule border-t">
         <p className={cn(CONTAINER, "text-ink-3 py-6 text-xs")}>
-          © {new Date().getFullYear()} Aurex Capital
+          © {new Date().getFullYear()} Aurex Capitol
         </p>
       </div>
     </footer>

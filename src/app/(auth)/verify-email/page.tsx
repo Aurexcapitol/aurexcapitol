@@ -44,7 +44,7 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/veri
     >
       <ol className="mb-6 text-sm">
         {[
-          "Open the email from Aurex Capital.",
+          "Open the email from Aurex Capitol.",
           "Select “Confirm email”. The link works once and expires after 24 hours.",
           "You land in your dashboard, signed in.",
         ].map((step, i) => (

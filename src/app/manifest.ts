@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const name = process.env.NEXT_PUBLIC_APP_NAME || "Aurex Capital";
+const name = process.env.NEXT_PUBLIC_APP_NAME || "Aurex Capitol";
 
 // Installable investor portal (spec 2.1). Opens straight into the dashboard;
 // signed-out users are sent to /login by the proxy.
