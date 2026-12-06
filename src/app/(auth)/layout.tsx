@@ -71,7 +71,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
             Variable target returns, not guaranteed. Digital asset trading carries risk; past
             performance does not guarantee future results.
           </p>
-          <p className="shrink-0">support@aurexcapital.com</p>
+          <p className="shrink-0">support@aurexcapitol.com</p>
         </div>
       </footer>
     </div>

@@ -37,7 +37,7 @@ export type LandingData = {
   footer: { entity: string | null; jurisdiction: string | null; supportEmail: string };
 };
 
-const DEFAULT_SUPPORT_EMAIL = "support@aurexcapital.com";
+const DEFAULT_SUPPORT_EMAIL = "support@aurexcapitol.com";
 
 /**
  * Everything the public landing page shows, read with the anonymous key.

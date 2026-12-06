@@ -20,7 +20,7 @@ export default function ForgotPasswordPage() {
             </Link>
           </span>
           <span className="text-ink-3 text-xs">
-            Lost access to your email or authenticator app? Write to support@aurexcapital.com from
+            Lost access to your email or authenticator app? Write to support@aurexcapitol.com from
             your registered address.
           </span>
         </div>

@@ -79,7 +79,7 @@ export function HeroStage() {
     >
       {(s, _rect, layout) => (
         <Window
-          url="app.aurexcapital.com/dashboard"
+          url="aurexcapitol.com/dashboard"
           urlShape="pill"
           className="ax-win"
           sidebarWidth={156}
