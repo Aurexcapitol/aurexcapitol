@@ -2,10 +2,13 @@ import type { Viewport } from "next";
 import { getLandingData } from "@/features/landing/data";
 import { EstimatorPanel } from "@/features/landing/estimator-panel";
 import {
+  Ambient,
   CONTAINER,
+  ClosingCta,
   Faq,
   Hero,
   HowItWorks,
+  Marquee,
   RecentPayouts,
   SectionHead,
   SiteFooter,
@@ -14,7 +17,6 @@ import {
   Tiers,
 } from "@/features/landing/sections";
 import { SiteNav } from "@/features/landing/site-nav";
-import "@/features/landing/landing.css";
 
 // Public marketing page. Data is anonymous and cookie-less, so the page is
 // statically rendered and refreshed every minute (payouts, tiers, toggles).
@@ -24,49 +26,50 @@ export const revalidate = 60;
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#090D16" },
+    { media: "(prefers-color-scheme: light)", color: "#F8F7F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0913" },
   ],
 };
 
 export default async function HomePage() {
   const data = await getLandingData();
 
-  // Sections are numbered like a manual; optional ones keep the count gapless.
-  let next = 5;
-  const payoutsIndex = data.payouts.length ? String(next++).padStart(2, "0") : "";
-  const testimonialsIndex = data.testimonials.length ? String(next++).padStart(2, "0") : "";
-  const faqIndex = String(next).padStart(2, "0");
-
   return (
-    <div className="landing swiss flex min-h-full flex-1 flex-col">
+    <div className="aurora flex min-h-full flex-1 flex-col overflow-x-clip">
+      <Ambient />
       <SiteNav />
       <main className="flex-1">
         <Hero />
+        <Marquee />
         <Strategy />
         <HowItWorks />
         <section
           id="estimator"
           aria-labelledby="estimator-title"
-          className="scroll-mt-16 py-20 md:py-32"
+          className="scroll-mt-24 py-20 md:py-28"
         >
           <div className={CONTAINER}>
             <SectionHead
               id="estimator"
-              index="03"
+              center
               label="Estimator"
-              title="See what a cycle could earn."
+              title={
+                <>
+                  See what a cycle <span className="a-grad-text">could earn.</span>
+                </>
+              }
               lede="The same arithmetic the daily engine uses, at the baseline target rate. A projection, not a promise."
             />
-            <div className="mt-16 md:mt-24">
+            <div className="mt-14 md:mt-20">
               <EstimatorPanel packages={data.packages} />
             </div>
           </div>
         </section>
         <Tiers packages={data.packages} />
-        <RecentPayouts payouts={data.payouts} index={payoutsIndex} />
-        <Testimonials testimonials={data.testimonials} index={testimonialsIndex} />
-        <Faq index={faqIndex} />
+        <RecentPayouts payouts={data.payouts} />
+        <Testimonials testimonials={data.testimonials} />
+        <Faq />
+        <ClosingCta />
       </main>
       <SiteFooter footer={data.footer} />
     </div>

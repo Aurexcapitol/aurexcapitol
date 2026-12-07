@@ -15,8 +15,8 @@ import {
   type EstimatorPackage,
 } from "./estimator";
 
-// Target Profit Estimator on the 12-column grid: controls in columns 1–4,
-// results in 6–12. Figures update instantly while dragging (they track the
+// Target Profit Estimator: one glass panel, controls on the left and results
+// on the right. Figures update instantly while dragging (they track the
 // thumb 1:1 and are never tweened).
 
 const QUICK = [1_000, 5_000, 10_000, 25_000];
@@ -38,7 +38,7 @@ export function EstimatorPanel({ packages }: { packages: EstimatorPackage[] }) {
 
   if (!tier || !projection) {
     return (
-      <p className="border-rule text-ink-2 border-t pt-5 text-sm">
+      <p className="a-card a-glass text-ink-2 rounded-[20px] p-6 text-center text-sm">
         Investment tiers are being finalised. The estimator will appear here once tiers are
         published.
       </p>
@@ -56,20 +56,23 @@ export function EstimatorPanel({ packages }: { packages: EstimatorPackage[] }) {
   }
 
   return (
-    <div className="grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-6">
+    <div className="a-card a-glass-strong a-reveal grid grid-cols-[minmax(0,1fr)] gap-10 p-6 md:p-10 lg:grid-cols-12 lg:gap-12">
       {/* Controls */}
-      <div className="border-ink col-span-4 border-t-2 pt-5">
-        <label htmlFor={amountId} className="text-ink-3 text-xs">
+      <div className="min-w-0 lg:col-span-5">
+        <label
+          htmlFor={amountId}
+          className="text-ink-3 text-xs font-medium tracking-[0.06em] uppercase"
+        >
           Investment amount
         </label>
         <div className="mt-3 flex items-baseline gap-1">
-          <span className="text-ink-3 text-3xl font-medium">$</span>
+          <span className="a-display text-ink-3 text-3xl font-bold">$</span>
           <input
             id={amountId}
             inputMode="decimal"
             autoComplete="off"
             aria-describedby={hintId}
-            className="text-ink w-full min-w-0 bg-transparent text-[3.5rem] leading-none font-medium tracking-[-0.04em] outline-none"
+            className="a-display text-ink w-full min-w-0 rounded-lg bg-transparent text-[3.25rem] leading-none font-extrabold tracking-[-0.04em] outline-none focus-visible:outline-2 focus-visible:outline-offset-4"
             value={draft ?? amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}
             onFocus={(e) => {
               setDraft(String(amount));
@@ -93,7 +96,7 @@ export function EstimatorPanel({ packages }: { packages: EstimatorPackage[] }) {
             setDraft(null);
             setAmount(sliderToAmount(Number(e.target.value) / 1000));
           }}
-          className="estimator-range mt-6"
+          className="a-range mt-6"
           style={{ ["--fill" as string]: fill }}
         />
         <div className="text-ink-3 flex justify-between text-xs">
@@ -111,17 +114,17 @@ export function EstimatorPanel({ packages }: { packages: EstimatorPackage[] }) {
                 setAmount(q);
               }}
               aria-pressed={amount === q}
-              className={cn(
-                "l-btn px-0 text-sm",
-                amount === q ? "l-btn--primary" : "l-btn--secondary border-rule-strong",
-              )}
+              className={cn("a-btn px-0 text-sm", amount === q ? "a-btn--primary" : "a-btn--ghost")}
             >
               ${q / 1000}k
             </button>
           ))}
         </div>
 
-        <label htmlFor={tierId} className="text-ink-3 mt-8 block text-xs">
+        <label
+          htmlFor={tierId}
+          className="text-ink-3 mt-8 block text-xs font-medium tracking-[0.06em] uppercase"
+        >
           Tier
         </label>
         <select
@@ -133,7 +136,7 @@ export function EstimatorPanel({ packages }: { packages: EstimatorPackage[] }) {
             const next = open.find((p) => p.id === id);
             if (next) setAmount((a) => clampToTier(a, next));
           }}
-          className="l-select mt-2"
+          className="a-select mt-2"
         >
           <option value="auto">Match my amount ({tier.name})</option>
           {open.map((p) => (
@@ -154,8 +157,8 @@ export function EstimatorPanel({ packages }: { packages: EstimatorPackage[] }) {
       </div>
 
       {/* Results */}
-      <div className="border-ink col-span-4 mt-14 border-t-2 pt-5 md:col-span-7 md:col-start-6 md:mt-0">
-        <dl className="grid grid-cols-1 sm:grid-cols-3">
+      <div className="min-w-0 lg:col-span-7">
+        <dl className="grid gap-3 sm:grid-cols-3">
           <Stat
             label="Projected per cycle"
             value={formatUsd(projection.cycle)}
@@ -170,7 +173,7 @@ export function EstimatorPanel({ packages }: { packages: EstimatorPackage[] }) {
           />
         </dl>
 
-        <div className="border-rule mt-8 border-t pt-6">
+        <div className="mt-6 rounded-2xl border border-(--a-hairline) bg-(--a-glass) p-4 md:p-5">
           <AccrualChart
             principal={principal}
             cumulative={projection.cumulative}
@@ -178,13 +181,13 @@ export function EstimatorPanel({ packages }: { packages: EstimatorPackage[] }) {
           />
         </div>
 
-        <div className="border-rule mt-6 flex flex-col gap-5 border-t pt-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-ink-3 max-w-[52ch] text-xs leading-relaxed">
             Projection reflects the baseline daily target rate (1.0x) across active trading days.
             Targets are variable and not guaranteed; days when trading is paused earn nothing and do
             not count toward the cycle.
           </p>
-          <Link href="/signup" className="l-btn l-btn--primary shrink-0">
+          <Link href="/signup" className="a-btn a-btn--primary shrink-0">
             Open an account
           </Link>
         </div>
@@ -205,13 +208,20 @@ function Stat({
   lead?: boolean;
 }) {
   return (
-    <div className="border-rule border-b py-4 sm:border-b-0 sm:border-l sm:px-5 sm:py-0 sm:first:border-l-0 sm:first:pl-0">
+    <div
+      className={cn(
+        "rounded-2xl border p-4",
+        lead
+          ? "border-(--a-tint-border) bg-(image:--a-grad-soft)"
+          : "border-(--a-hairline) bg-(--a-glass)",
+      )}
+    >
       <dt className="text-ink-3 text-xs">{label}</dt>
       <dd className="mt-2">
         <span
           className={cn(
-            "block font-medium tracking-[-0.03em]",
-            lead ? "text-signal text-4xl" : "text-ink text-2xl sm:mt-1.5",
+            "a-display num block font-extrabold tracking-[-0.03em]",
+            lead ? "text-signal text-3xl" : "text-ink text-2xl",
           )}
         >
           {value}

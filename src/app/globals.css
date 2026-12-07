@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/swiss.css";
+@import "../styles/aurora.css";
 
 /*
  * Aurex design tokens (spec 2.1): dark-mode institutional private-wealth.

@@ -1,43 +1,66 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Clock3,
+  Coins,
+  DoorOpen,
+  Gauge,
+  Layers,
+  LineChart,
+  OctagonPause,
+  ShieldCheck,
+  Snowflake,
+  Target,
+  Timer,
+  Vault,
+  Wallet,
+} from "lucide-react";
 import { cn, formatDate, formatUsd, shortHash } from "@/lib/utils";
 import type { LandingData, LandingPackage, LandingPayout, LandingTestimonial } from "./data";
-import { BrandMark } from "@/components/brand/brand-mark";
+import { HeroTilt } from "./hero-tilt";
+import { Logo } from "./site-nav";
 
-// Swiss grid: every section sits on the same 12 columns (4 on phones).
-// Sections are numbered like a manual; each opens on a strong rule.
+// Aurora (src/styles/aurora.css): glass cards over slow colour fields, one
+// gradient for emphasis and calls to action. Every figure on this page is
+// either a standing policy, illustrative and labelled so, or read from the
+// database. Nothing is invented.
 
 const RISK_DISCLOSURE =
   "All displayed figures represent variable target returns based on active trading cycles and are not guaranteed. Digital asset trading carries risk; past performance does not guarantee future results.";
 
-export const CONTAINER = "mx-auto w-full max-w-[1248px] px-6";
-const GRID = "grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-6";
+export const CONTAINER = "mx-auto w-full max-w-[1200px] px-5 md:px-8";
 
 export function SectionHead({
-  index,
   label,
   title,
   lede,
   id,
+  center,
 }: {
-  index: string;
   label: string;
-  title: string;
+  title: React.ReactNode;
   lede?: string;
   id: string;
+  center?: boolean;
 }) {
   return (
-    <div className={cn(GRID, "border-rule-strong border-t pt-5")}>
-      <p className="text-ink-3 t-index col-span-4 flex gap-3 md:col-span-3">
-        <span className="text-ink">{index}</span>
-        {label}
-      </p>
-      <div className="col-span-4 mt-8 md:col-span-8 md:mt-0">
-        <h2 id={`${id}-title`} className="t-section text-ink">
-          {title}
-        </h2>
-        {lede && <p className="text-ink-2 mt-5 max-w-[60ch] text-lg leading-relaxed">{lede}</p>}
-      </div>
+    <div className={cn("a-reveal max-w-3xl", center && "mx-auto text-center")}>
+      <p className="a-chip">{label}</p>
+      <h2 id={`${id}-title`} className="a-title text-ink mt-5">
+        {title}
+      </h2>
+      {lede && (
+        <p
+          className={cn(
+            "text-ink-2 mt-5 max-w-[56ch] text-lg leading-relaxed font-light",
+            center && "mx-auto",
+          )}
+        >
+          {lede}
+        </p>
+      )}
     </div>
   );
 }
@@ -55,136 +78,240 @@ function Section({
     <section
       id={id}
       aria-labelledby={id && `${id}-title`}
-      className={cn("scroll-mt-16 py-20 md:py-32", className)}
+      className={cn("scroll-mt-24 py-20 md:py-28", className)}
     >
       <div className={CONTAINER}>{children}</div>
     </section>
   );
 }
 
+/** Four slow colour fields behind the whole page. */
+export function Ambient() {
+  return (
+    <div className="a-ambient" aria-hidden>
+      <span />
+      <span />
+      <span />
+      <span />
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
-// Hero: the headline, and the illustrative figures set as a ledger.
+// Hero: the headline, an illustrative preview card, and four standing facts.
 // ---------------------------------------------------------------------------
 const DAY = 18;
 const CYCLE = 30;
 
+const HERO_FACTS = [
+  { icon: Clock3, label: "Daily accrual", value: "00:00 UTC", sub: "Every active day" },
+  { icon: Coins, label: "Payouts in", value: "USDT · USDC", sub: "To your own wallet" },
+  { icon: Vault, label: "Cold reserve", value: "60–70%", sub: "Held offline" },
+  { icon: Timer, label: "Withdrawals", value: "24–48h", sub: "Sent within" },
+];
+
+// Illustrative accrual curve for the preview card (not data).
+const PREVIEW_LINE =
+  "M0 66 C28 62 46 58 68 50 C90 42 108 52 130 40 C152 28 166 31 186 21 C206 11 226 21 250 13 C262 9 271 7 280 5";
+
+function cellColor(i: number) {
+  return `color-mix(in oklch, #4169e1, #c026d3 ${Math.round((i / (DAY - 1)) * 100)}%)`;
+}
+
 export function Hero() {
   return (
-    <section className="border-rule border-b">
-      <div className={CONTAINER}>
-        <div className={cn(GRID, "l-columns pt-14 pb-16 md:pt-24 md:pb-24")}>
-          <div className="col-span-4 md:col-span-6">
-            <p className="text-ink-3 t-index">Managed crypto profit-sharing</p>
-            <h1 className="t-hero text-ink mt-8">
-              Disciplined trading. <span className="text-ink-3">A ledger you can read.</span>
-            </h1>
-            <p className="text-ink-2 mt-8 max-w-[48ch] text-lg leading-relaxed">
-              Lock principal into a 7- or 30-day active trading cycle. Profit accrues every day at
-              00:00 UTC against a variable target, and unlocks to your withdrawable balance when the
-              cycle completes.
-            </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/signup" className="l-btn l-btn--primary l-btn--lg">
-                Open an account
-              </Link>
-              <a href="#estimator" className="l-btn l-btn--secondary l-btn--lg">
-                Estimate your target
-              </a>
-            </div>
-            <p className="text-ink-3 mt-5 text-xs">
-              Variable target returns, not guaranteed. Capital is at risk.
-            </p>
+    <section className="relative pt-28 pb-14 md:pt-36 md:pb-20 lg:pt-32">
+      <div className={cn(CONTAINER, "grid items-center gap-14 lg:grid-cols-2 lg:gap-10")}>
+        <div>
+          <p className="a-label a-rise">Managed crypto profit-sharing</p>
+          <h1 className="a-hero-title text-ink a-rise mt-7" data-d="1">
+            Disciplined trading. <span className="a-grad-text">A ledger you can read.</span>
+          </h1>
+          <p
+            className="text-ink-2 a-rise mt-7 max-w-[46ch] text-lg leading-relaxed font-light"
+            data-d="2"
+          >
+            Lock principal into a 7- or 30-day active trading cycle. Profit accrues every day at
+            00:00 UTC against a variable target, and unlocks to your withdrawable balance when the
+            cycle completes.
+          </p>
+          <div className="a-rise mt-9 flex flex-wrap gap-3" data-d="3">
+            <Link href="/signup" className="a-btn a-btn--primary a-btn--lg">
+              Open an account
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            <a href="#estimator" className="a-btn a-btn--ghost a-btn--lg">
+              Estimate your target
+            </a>
           </div>
-
-          <figure className="col-span-4 mt-14 md:col-span-5 md:col-start-8 md:mt-0">
-            <div className="border-rule-strong bg-paper border">
-              <div className="border-rule text-ink-3 t-index flex items-center justify-between border-b px-5 py-3.5">
-                <span>Illustrative portfolio preview</span>
-                <span aria-hidden>Day {DAY}</span>
-              </div>
-              <div>
-                <dl className="border-rule grid grid-cols-2 border-b">
-                  <div className="border-rule border-r px-5 py-5">
-                    <dt className="text-ink-3 text-xs">Active locked principal</dt>
-                    <dd className="text-ink mt-2 text-2xl font-medium tracking-[-0.02em]">
-                      $5,000.00
-                    </dd>
-                  </div>
-                  <div className="px-5 py-5">
-                    <dt className="text-ink-3 text-xs">Status</dt>
-                    <dd className="text-ink mt-2 flex items-start gap-2 text-sm font-medium">
-                      <span className="bg-signal-mark mt-1.5 size-2 shrink-0" aria-hidden />
-                      Active trading · 1.0x
-                    </dd>
-                  </div>
-                </dl>
-                <dl className="border-rule border-b px-5 pt-6 pb-7">
-                  <dt className="text-ink-3 text-xs">Accrued cycle profit</dt>
-                  <dd className="text-signal mt-3 text-[3.5rem] leading-none font-medium tracking-[-0.04em] md:text-[4.5rem]">
-                    $450.00
-                  </dd>
-                </dl>
-                <dl className="px-5 py-5">
-                  <dt className="text-ink-3 flex justify-between text-xs">
-                    <span>Cycle progress</span>
-                    <span className="text-ink">
-                      Day {DAY} / {CYCLE} active days
-                    </span>
-                  </dt>
-                  <dd className="mt-3">
-                    <div
-                      className="day-cells"
-                      role="img"
-                      aria-label={`${DAY} of ${CYCLE} active days completed`}
-                    >
-                      {Array.from({ length: CYCLE }, (_, i) => (
-                        <span key={i} data-on={i < DAY || undefined} />
-                      ))}
-                    </div>
-                  </dd>
-                </dl>
-              </div>
-            </div>
-            <figcaption className="text-ink-3 mt-3 text-xs">
-              Illustrative example: $5,000 at a 15% cycle target, day 18 of 30. Not a forecast.
-            </figcaption>
-          </figure>
+          <p className="text-ink-3 a-rise mt-7 flex items-center gap-2 text-sm" data-d="4">
+            <ShieldCheck className="size-4 shrink-0" aria-hidden />
+            Variable target returns, not guaranteed. Capital is at risk.
+          </p>
         </div>
 
-        <dl className={cn(GRID, "border-rule border-t")}>
-          {[
-            ["Accrual", "Daily at 00:00 UTC"],
-            ["Payouts", "USDT · USDC"],
-            ["Withdrawal SLA", "24–48 hours"],
-          ].map(([k, v], i) => (
-            <div
-              key={k}
-              className={cn(
-                "col-span-4 py-5 md:py-6",
-                i > 0 && "border-rule border-t md:border-t-0 md:border-l md:pl-6",
-              )}
-            >
-              <dt className="text-ink-3 text-xs">{k}</dt>
-              <dd className="text-ink mt-1.5 text-base font-medium">{v}</dd>
+        <figure className="a-rise m-0" data-d="2">
+          <HeroTilt className="a-hero-visual">
+            <div className="a-hero-main a-card a-glass-strong p-6 md:p-7">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-ink-3 text-xs font-medium tracking-[0.06em] uppercase">
+                  Portfolio preview
+                </p>
+                <span className="a-chip px-2.5 py-1 text-[0.6875rem] tracking-[0.04em]">
+                  Illustrative
+                </span>
+              </div>
+              <p className="text-ink-3 mt-5 text-xs">Active locked principal</p>
+              <p className="a-display text-ink num mt-1 text-[2.4rem] leading-none font-extrabold tracking-[-0.03em]">
+                $5,000.00
+              </p>
+              <p className="text-signal mt-2 text-sm font-medium">
+                +$450.00 accrued · Active at 1.0x
+              </p>
+
+              <svg
+                viewBox="0 0 280 80"
+                className="mt-5 h-20 w-full"
+                fill="none"
+                preserveAspectRatio="none"
+                aria-hidden
+              >
+                <defs>
+                  <linearGradient id="hero-line" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0%" stopColor="#4169e1" />
+                    <stop offset="55%" stopColor="#7c3aed" />
+                    <stop offset="100%" stopColor="#e040fb" />
+                  </linearGradient>
+                  <linearGradient id="hero-area" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.18" />
+                    <stop offset="100%" stopColor="#7c3aed" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d={`${PREVIEW_LINE} L280 80 L0 80Z`} fill="url(#hero-area)" />
+                <path
+                  d={PREVIEW_LINE}
+                  className="a-draw"
+                  stroke="url(#hero-line)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+
+              <div className="mt-5">
+                <p className="text-ink-3 flex justify-between text-xs">
+                  <span>Cycle progress</span>
+                  <span className="text-ink font-medium">
+                    Day {DAY} / {CYCLE} active days
+                  </span>
+                </p>
+                <div
+                  className="a-cells mt-2.5"
+                  role="img"
+                  aria-label={`${DAY} of ${CYCLE} active days completed`}
+                >
+                  {Array.from({ length: CYCLE }, (_, i) => (
+                    <span
+                      key={i}
+                      data-on={i < DAY || undefined}
+                      style={i < DAY ? ({ "--c": cellColor(i) } as React.CSSProperties) : undefined}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="rounded-xl border border-(--a-hairline) bg-(image:--a-grad-soft) p-3">
+                  <p className="text-ink-3 text-[0.6875rem]">Cycle target</p>
+                  <p className="a-display text-ink mt-1 text-lg font-bold">15%</p>
+                </div>
+                <div className="rounded-xl border border-(--a-hairline) bg-(image:--a-grad-soft) p-3">
+                  <p className="text-ink-3 text-[0.6875rem]">Accrued profit</p>
+                  <p className="a-display text-signal mt-1 text-lg font-bold">$450.00</p>
+                </div>
+              </div>
             </div>
-          ))}
-        </dl>
+
+            {HERO_FACTS.map((f, i) => (
+              <div key={f.label} className="a-metric a-glass" data-slot={i + 1}>
+                <span className="a-icon a-icon--sm">
+                  <f.icon className="size-[18px]" aria-hidden />
+                </span>
+                <p className="text-ink-3 mt-2.5 text-[0.6875rem]">{f.label}</p>
+                <p className="a-display text-ink text-lg leading-tight font-bold">{f.value}</p>
+                <p className="text-ink-3 mt-0.5 text-[0.6875rem]">{f.sub}</p>
+              </div>
+            ))}
+          </HeroTilt>
+          <figcaption className="text-ink-3 mt-4 text-center text-xs lg:mt-8">
+            Illustrative example: $5,000 at a 15% cycle target, day 18 of 30. Not a forecast.
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
 }
 
 // ---------------------------------------------------------------------------
-// 01 Strategy: three signature figures, then the full detail as tables.
+// Marquee: standing policies, not prices.
 // ---------------------------------------------------------------------------
-const SIGNATURES = [
-  { figure: "2%", caption: "Maximum account risk on any single position." },
-  { figure: "3%", caption: "Daily drawdown at which trading halts for the day." },
-  { figure: "60–70%", caption: "Of investor principal held offline in cold storage." },
+const STANDING = [
+  "Daily accrual at 00:00 UTC",
+  "Max 2% account risk per position",
+  "3% daily drawdown halt",
+  "60–70% of principal in cold storage",
+  "Every deposit verified on-chain",
+  "Payouts in USDT · USDC",
+  "Withdrawals sent within 24–48 hours",
+  "Paused days never count toward a cycle",
 ];
 
-const PILLARS: { title: string; facts: [string, string][] }[] = [
+export function Marquee() {
+  const row = (hidden?: boolean) => (
+    <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
+      {STANDING.map((s) => (
+        <li
+          key={s}
+          className="text-ink-2 flex items-center gap-3 px-6 text-sm font-medium whitespace-nowrap"
+        >
+          <span className="size-1.5 rounded-full bg-(image:--a-grad)" aria-hidden />
+          {s}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="border-y border-(--a-hairline) bg-(--a-glass) py-5 backdrop-blur-md">
+      <div className="a-marquee">
+        <div className="a-marquee-track">
+          {row()}
+          {row(true)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Strategy: three signature figures, then the full detail per discipline.
+// ---------------------------------------------------------------------------
+const SIGNATURES = [
+  { icon: Target, figure: "2%", caption: "Maximum account risk on any single position." },
   {
+    icon: OctagonPause,
+    figure: "3%",
+    caption: "Daily drawdown at which trading halts for the day.",
+  },
+  {
+    icon: Snowflake,
+    figure: "60–70%",
+    caption: "Of investor principal held offline in cold storage.",
+  },
+];
+
+const PILLARS: { icon: typeof Target; title: string; facts: [string, string][] }[] = [
+  {
+    icon: LineChart,
     title: "Trading methodology",
     facts: [
       [
@@ -199,6 +326,7 @@ const PILLARS: { title: string; facts: [string, string][] }[] = [
     ],
   },
   {
+    icon: Gauge,
     title: "Risk controls",
     facts: [
       ["1–2%", "Maximum account risk per position, measured to invalidation."],
@@ -214,6 +342,7 @@ const PILLARS: { title: string; facts: [string, string][] }[] = [
     ],
   },
   {
+    icon: Layers,
     title: "Segregated custody",
     facts: [
       [
@@ -237,41 +366,46 @@ export function Strategy() {
     <Section id="strategy">
       <SectionHead
         id="strategy"
-        index="01"
+        center
         label="Strategy"
-        title="How your capital is traded, limited and held."
+        title={
+          <>
+            How your capital is traded, <span className="a-grad-text">limited and held.</span>
+          </>
+        }
         lede="Three disciplines govern every position. They are the reason targets can be paused, and why they are never promised."
       />
 
-      <div className={cn(GRID, "mt-16 md:mt-24")}>
-        {SIGNATURES.map((s, i) => (
-          <div
-            key={s.figure}
-            className={cn(
-              "col-span-4 py-8 md:py-0",
-              i > 0 && "border-rule border-t md:border-t-0 md:border-l md:pl-6",
-            )}
-          >
-            <p className="t-signature text-ink">{s.figure}</p>
-            <p className="text-ink-2 mt-5 max-w-[28ch] text-base leading-relaxed">{s.caption}</p>
+      <div className="mt-14 grid gap-5 md:mt-20 md:grid-cols-3">
+        {SIGNATURES.map((s) => (
+          <div key={s.figure} className="a-card a-glass a-lift a-reveal p-7 md:p-8">
+            <span className="a-icon">
+              <s.icon className="size-5" aria-hidden />
+            </span>
+            <p className="a-display a-grad-text mt-6 text-[3.25rem] leading-none font-extrabold tracking-[-0.04em] whitespace-nowrap md:text-[clamp(2.75rem,4.4vw,3.75rem)]">
+              {s.figure}
+            </p>
+            <p className="text-ink-2 mt-4 max-w-[30ch] text-base leading-relaxed">{s.caption}</p>
           </div>
         ))}
       </div>
 
-      <div className={cn(GRID, "mt-16 md:mt-24")}>
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
         {PILLARS.map((p) => (
-          <article
-            key={p.title}
-            className="border-rule-strong col-span-4 mt-10 border-t pt-5 md:mt-0"
-          >
-            <h3 className="text-ink text-lg font-medium tracking-[-0.01em]">{p.title}</h3>
+          <article key={p.title} className="a-card a-glass a-reveal p-7 md:p-8">
+            <div className="flex items-center gap-3">
+              <span className="a-icon a-icon--sm">
+                <p.icon className="size-[18px]" aria-hidden />
+              </span>
+              <h3 className="a-display text-ink text-lg font-bold">{p.title}</h3>
+            </div>
             <dl className="mt-5">
               {p.facts.map(([k, v]) => (
                 <div
                   key={k}
-                  className="border-rule grid grid-cols-[5rem_minmax(0,1fr)] gap-4 border-t py-3.5"
+                  className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-4 border-t border-(--a-hairline) py-3.5"
                 >
-                  <dt className="text-ink text-sm font-medium">{k}</dt>
+                  <dt className="text-ink text-sm font-semibold">{k}</dt>
                   <dd className="text-ink-2 text-sm leading-relaxed">{v}</dd>
                 </div>
               ))}
@@ -284,20 +418,23 @@ export function Strategy() {
 }
 
 // ---------------------------------------------------------------------------
-// 02 How it works: one timeline row.
+// How it works: three steps on one line.
 // ---------------------------------------------------------------------------
 const STEPS = [
   {
+    icon: Wallet,
     mark: "Day 0",
     title: "Choose a tier and deposit",
     body: "Pick a tier that fits your amount and send USDT or USDC to the wallet shown. The deposit is verified on-chain by its transaction hash, then your principal is locked and the cycle starts.",
   },
   {
+    icon: LineChart,
     mark: "Days 1 → N",
     title: "Profit accrues daily",
     body: "At 00:00 UTC each active trading day, that day's share of the cycle target is credited to your accrued balance. Every credit appears in your ledger.",
   },
   {
+    icon: ArrowUpRight,
     mark: "Day N",
     title: "Unlock and withdraw",
     body: "When the cycle completes, accrued profit moves to your withdrawable balance and principal rolls into the next cycle. Withdraw to your own wallet; payouts are sent within 24–48 hours.",
@@ -309,24 +446,42 @@ export function HowItWorks() {
     <Section id="how-it-works">
       <SectionHead
         id="how-it-works"
-        index="02"
         label="How it works"
-        title="Three steps, all visible in your ledger."
+        title={
+          <>
+            Three steps, <span className="a-grad-text">all visible in your ledger.</span>
+          </>
+        }
       />
 
-      <ol className={cn(GRID, "mt-16 md:mt-24")}>
-        {STEPS.map((s) => (
-          <li key={s.title} className="border-ink col-span-4 mt-10 border-t-2 pt-5 md:mt-0">
-            <p className="text-ink-3 t-index">{s.mark}</p>
-            <h3 className="text-ink mt-6 text-2xl font-medium tracking-[-0.02em]">{s.title}</h3>
+      <ol className="relative mt-14 grid gap-5 md:mt-20 md:grid-cols-3">
+        {/* The thread between the steps */}
+        <span
+          className="absolute top-[3.25rem] right-[16%] left-[16%] hidden h-px bg-linear-to-r from-transparent via-(--a-tint-border) to-transparent md:block"
+          aria-hidden
+        />
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="a-card a-glass a-lift a-reveal p-7 md:p-8">
+            <div className="flex items-center justify-between">
+              <span className="a-display flex size-12 items-center justify-center rounded-2xl bg-(image:--a-grad) text-base font-bold text-white shadow-(--a-glow)">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="a-chip">{s.mark}</span>
+            </div>
+            <h3 className="a-display text-ink mt-7 text-2xl font-bold tracking-[-0.02em]">
+              {s.title}
+            </h3>
             <p className="text-ink-2 mt-3 text-base leading-relaxed">{s.body}</p>
           </li>
         ))}
       </ol>
 
-      <div className={cn(GRID, "mt-16")}>
-        <p className="text-ink-2 border-rule col-span-4 border-t pt-5 text-sm leading-relaxed md:col-span-8 md:col-start-4">
-          <span className="text-ink font-medium">Capital exit. </span>
+      <div className="a-card a-glass a-reveal mt-5 flex flex-col gap-4 rounded-[20px] p-6 sm:flex-row sm:items-center">
+        <span className="a-icon a-icon--sm">
+          <DoorOpen className="size-[18px]" aria-hidden />
+        </span>
+        <p className="text-ink-2 text-sm leading-relaxed">
+          <span className="text-ink font-semibold">Capital exit. </span>
           Request your principal back from the dashboard. It is released after your tier&apos;s
           notice period, and you can cancel within 24 hours of asking.
         </p>
@@ -336,62 +491,87 @@ export function HowItWorks() {
 }
 
 // ---------------------------------------------------------------------------
-// 04 Tiers: one comparison table (stacked tables on phones).
+// Tiers: one glass card per tier, straight from the packages table.
 // ---------------------------------------------------------------------------
-type Row = { label: string; cell: (p: LandingPackage) => React.ReactNode };
+function TierCard({ pkg }: { pkg: LandingPackage }) {
+  const featured = !pkg.soldOut && (pkg.isVip || Boolean(pkg.badge));
+  const tag = pkg.soldOut ? "Pool full" : (pkg.badge ?? (pkg.isVip ? "VIP" : null));
+  const range = `${formatUsd(pkg.minDeposit)} – ${pkg.maxDeposit === null ? "no limit" : formatUsd(pkg.maxDeposit)}`;
+  const features = [
+    `${pkg.cycleDays} active-day cycle`,
+    `Accepts ${pkg.allowedCoins.join(" · ")}`,
+    `${pkg.exitNoticeDays}-day capital-exit notice`,
+    ...pkg.perks,
+  ];
 
-const ROWS: Row[] = [
-  {
-    label: "Cycle target",
-    cell: (p) => (
-      <span className="text-ink text-4xl font-medium tracking-[-0.03em]">
-        {p.targetReturnPct}%
-        <span className="text-ink-3 ml-2 text-sm font-normal tracking-normal">variable</span>
-      </span>
-    ),
-  },
-  { label: "Cycle length", cell: (p) => `${p.cycleDays} active days` },
-  {
-    label: "Deposit",
-    cell: (p) =>
-      `${formatUsd(p.minDeposit)} – ${p.maxDeposit === null ? "no limit" : formatUsd(p.maxDeposit)}`,
-  },
-  { label: "Accepts", cell: (p) => p.allowedCoins.join(" · ") },
-  { label: "Capital exit", cell: (p) => `${p.exitNoticeDays}-day notice` },
-  {
-    label: "Includes",
-    cell: (p) =>
-      p.perks.length ? (
-        <ul className="grid gap-1">
-          {p.perks.map((perk) => (
-            <li key={perk}>{perk}</li>
-          ))}
-        </ul>
-      ) : (
-        <span className="text-ink-3">—</span>
-      ),
-  },
-];
-
-function TierStatus({ pkg }: { pkg: LandingPackage }) {
-  if (pkg.soldOut) return <span className="text-caution t-index">Pool full</span>;
-  if (pkg.badge || pkg.isVip)
-    return <span className="text-ink-3 t-index">{pkg.badge ?? "VIP"}</span>;
-  return null;
-}
-
-function TierAction({ pkg }: { pkg: LandingPackage }) {
-  return pkg.soldOut ? (
-    <span aria-disabled className="l-btn w-full">
-      Closed to new entries
-    </span>
-  ) : (
-    <Link
-      href="/signup"
-      className={cn("l-btn w-full", pkg.isVip ? "l-btn--primary" : "l-btn--secondary")}
+  return (
+    <li
+      className={cn(
+        "a-card a-lift a-reveal flex flex-col p-7",
+        featured ? "a-glass-strong border-(--a-tint-border)!" : "a-glass",
+        pkg.soldOut && "opacity-75",
+      )}
     >
-      Open an account
-    </Link>
+      <div className="flex min-h-7 items-start justify-between gap-3">
+        <h3 className="a-display text-ink text-xl font-bold">{pkg.name}</h3>
+        {tag && (
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-3 py-1 text-[0.625rem] font-bold tracking-[0.06em] whitespace-nowrap uppercase",
+              pkg.soldOut ? "text-caution border border-current" : "bg-(image:--a-grad) text-white",
+            )}
+          >
+            {tag}
+          </span>
+        )}
+      </div>
+
+      <p
+        className={cn(
+          "a-display mt-5 text-[3.25rem] leading-none font-extrabold tracking-[-0.04em]",
+          pkg.soldOut ? "text-ink-3" : "a-grad-text",
+        )}
+      >
+        {pkg.targetReturnPct}%
+      </p>
+      <p className="text-ink-3 mt-2 text-sm">per cycle · variable target</p>
+
+      <hr className="a-divider my-6" />
+
+      <p className="text-ink-3 text-[0.6875rem] font-medium tracking-[0.06em] uppercase">
+        Deposit range
+      </p>
+      <p className="text-ink num mt-1.5 text-[0.9375rem] font-semibold">{range}</p>
+
+      <ul className="mt-5 mb-7 grid gap-0.5">
+        {features.map((f) => (
+          <li
+            key={f}
+            className="text-ink-2 flex items-center gap-3 border-b border-(--a-hairline) py-2.5 text-sm last:border-b-0"
+          >
+            <span className="a-check">
+              <Check className="size-3" strokeWidth={2.5} aria-hidden />
+            </span>
+            {f}
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-auto">
+        {pkg.soldOut ? (
+          <span aria-disabled className="a-btn w-full">
+            Closed to new entries
+          </span>
+        ) : (
+          <Link
+            href="/signup"
+            className={cn("a-btn w-full", featured ? "a-btn--primary" : "a-btn--ghost")}
+          >
+            Open an account
+          </Link>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -400,169 +580,116 @@ export function Tiers({ packages }: { packages: LandingPackage[] }) {
     <Section id="tiers">
       <SectionHead
         id="tiers"
-        index="04"
+        center
         label="Tiers"
-        title="Pick the cycle that fits your capital."
+        title={
+          <>
+            Pick the cycle that <span className="a-grad-text">fits your capital.</span>
+          </>
+        }
         lede="Targets are per cycle and variable. Each tier states its deposit range, cycle length and capital-exit notice up front."
       />
 
       {packages.length === 0 ? (
-        <p className="border-rule text-ink-2 mt-16 border-t pt-5 text-sm">
+        <p className="a-card a-glass text-ink-2 mt-14 rounded-[20px] p-6 text-center text-sm">
           Tiers are being finalised.
         </p>
       ) : (
-        <>
-          {/* md+: one comparison table */}
-          <div className="mt-16 hidden overflow-x-auto md:mt-24 md:block">
-            <table className="w-full border-collapse text-left text-sm">
-              <caption className="sr-only">Investment tiers compared</caption>
-              <thead>
-                <tr className="border-ink border-t-2">
-                  <td className="w-[22%] py-5" />
-                  {packages.map((p) => (
-                    <th key={p.id} scope="col" className="px-4 py-5 align-top font-normal">
-                      <span className="text-ink block text-xl font-medium tracking-[-0.02em]">
-                        {p.name}
-                      </span>
-                      <span className="mt-1.5 block min-h-4">
-                        <TierStatus pkg={p} />
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {ROWS.map((row) => (
-                  <tr key={row.label} className="border-rule border-t">
-                    <th scope="row" className="text-ink-3 py-4 pr-4 align-top text-xs font-normal">
-                      {row.label}
-                    </th>
-                    {packages.map((p) => (
-                      <td
-                        key={p.id}
-                        className={cn(
-                          "text-ink px-4 py-4 align-top",
-                          p.soldOut && "text-ink-3 [&_*]:text-ink-3",
-                        )}
-                      >
-                        {row.cell(p)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-                <tr className="border-rule border-t">
-                  <td />
-                  {packages.map((p) => (
-                    <td key={p.id} className="px-4 pt-6">
-                      <TierAction pkg={p} />
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Phones: one stacked table per tier */}
-          <ul className="mt-14 grid gap-12 md:hidden">
-            {packages.map((p) => (
-              <li key={p.id} className="border-ink border-t-2 pt-4">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-ink text-xl font-medium tracking-[-0.02em]">{p.name}</h3>
-                  <TierStatus pkg={p} />
-                </div>
-                <dl className="mt-4">
-                  {ROWS.map((row) => (
-                    <div
-                      key={row.label}
-                      className="border-rule grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-t py-3 text-sm"
-                    >
-                      <dt className="text-ink-3 text-xs">{row.label}</dt>
-                      <dd className={cn("text-ink", p.soldOut && "text-ink-3 [&_*]:text-ink-3")}>
-                        {row.cell(p)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-5">
-                  <TierAction pkg={p} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul className="mt-14 grid gap-5 sm:grid-cols-2 md:mt-20 xl:grid-cols-[repeat(auto-fit,minmax(250px,1fr))]">
+          {packages.map((p) => (
+            <TierCard key={p.id} pkg={p} />
+          ))}
+        </ul>
       )}
     </Section>
   );
 }
 
 // ---------------------------------------------------------------------------
-// 05 Recent payouts (real PAID withdrawals only; hidden when empty).
+// Recent payouts (real PAID withdrawals only; hidden when empty).
 // ---------------------------------------------------------------------------
-export function RecentPayouts({ payouts, index }: { payouts: LandingPayout[]; index: string }) {
+export function RecentPayouts({ payouts }: { payouts: LandingPayout[] }) {
   if (payouts.length === 0) return null;
   return (
     <Section id="payouts">
       <SectionHead
         id="payouts"
-        index={index}
         label="Recent payouts"
-        title="Completed withdrawals, verifiable on-chain."
+        title={
+          <>
+            Completed withdrawals, <span className="a-grad-text">verifiable on-chain.</span>
+          </>
+        }
         lede="Real, paid withdrawals only. Names are masked; each payout links to its transaction on the network explorer."
       />
-      <table className="mt-16 w-full border-collapse text-left text-sm md:mt-24">
-        <caption className="sr-only">Recent completed payouts</caption>
-        <thead>
-          <tr className="border-ink text-ink-3 border-t-2 text-xs">
-            <th scope="col" className="py-4 pr-4 font-normal">
-              Investor
-            </th>
-            <th scope="col" className="hidden py-4 pr-4 font-normal md:table-cell">
-              Network
-            </th>
-            <th scope="col" className="hidden py-4 pr-4 font-normal md:table-cell">
-              Paid
-            </th>
-            <th scope="col" className="py-4 pr-4 text-right font-normal">
-              Amount
-            </th>
-            <th scope="col" className="py-4 text-right font-normal">
-              Transaction
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {payouts.map((p) => (
-            <tr key={p.id} className="border-rule border-t">
-              <td className="text-ink py-4 pr-4">{p.displayName}</td>
-              <td className="text-ink-2 hidden py-4 pr-4 md:table-cell">
-                {p.coin} · {p.network}
-              </td>
-              <td className="text-ink-2 hidden py-4 pr-4 md:table-cell">{formatDate(p.paidAt)}</td>
-              <td className="text-ink py-4 pr-4 text-right font-medium">
-                {formatUsd(p.amountUsd)}
-              </td>
-              <td className="py-2 text-right">
-                {p.explorerUrl ? (
-                  <a
-                    href={p.explorerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="l-link text-ink-2 inline-flex min-h-11 items-center gap-1 font-mono text-xs"
-                  >
-                    {shortHash(p.txid)}
-                    <ArrowUpRight className="size-3.5" aria-hidden />
-                    <span className="sr-only">
-                      View transaction on explorer (opens in a new tab)
-                    </span>
-                  </a>
-                ) : (
-                  <span className="text-ink-3 font-mono text-xs">{shortHash(p.txid)}</span>
-                )}
-              </td>
+      <div className="a-card a-glass a-reveal mt-14 px-2 py-2 md:mt-20 md:px-4">
+        <table className="w-full border-collapse text-left text-sm">
+          <caption className="sr-only">Recent completed payouts</caption>
+          <thead>
+            <tr className="text-ink-3 text-xs">
+              <th scope="col" className="px-4 py-4 font-medium">
+                Investor
+              </th>
+              <th scope="col" className="hidden px-4 py-4 font-medium md:table-cell">
+                Network
+              </th>
+              <th scope="col" className="hidden px-4 py-4 font-medium md:table-cell">
+                Paid
+              </th>
+              <th scope="col" className="px-4 py-4 text-right font-medium">
+                Amount
+              </th>
+              <th scope="col" className="px-4 py-4 text-right font-medium">
+                Transaction
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {payouts.map((p) => (
+              <tr key={p.id} className="border-t border-(--a-hairline)">
+                <td className="text-ink px-4 py-4">
+                  <span className="flex items-center gap-3">
+                    <span
+                      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-(image:--a-grad) text-xs font-semibold text-white"
+                      aria-hidden
+                    >
+                      {p.displayName.charAt(0).toUpperCase()}
+                    </span>
+                    {p.displayName}
+                  </span>
+                </td>
+                <td className="text-ink-2 hidden px-4 py-4 md:table-cell">
+                  {p.coin} · {p.network}
+                </td>
+                <td className="text-ink-2 hidden px-4 py-4 md:table-cell">
+                  {formatDate(p.paidAt)}
+                </td>
+                <td className="text-signal num px-4 py-4 text-right font-semibold">
+                  {formatUsd(p.amountUsd)}
+                </td>
+                <td className="px-4 py-2 text-right">
+                  {p.explorerUrl ? (
+                    <a
+                      href={p.explorerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="a-link text-ink-2 inline-flex min-h-11 items-center gap-1 font-mono text-xs"
+                    >
+                      {shortHash(p.txid)}
+                      <ArrowUpRight className="size-3.5" aria-hidden />
+                      <span className="sr-only">
+                        View transaction on explorer (opens in a new tab)
+                      </span>
+                    </a>
+                  ) : (
+                    <span className="text-ink-3 font-mono text-xs">{shortHash(p.txid)}</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Section>
   );
 }
@@ -570,27 +697,41 @@ export function RecentPayouts({ payouts, index }: { payouts: LandingPayout[]; in
 // ---------------------------------------------------------------------------
 // Testimonials (published, consented only; hidden when empty).
 // ---------------------------------------------------------------------------
-export function Testimonials({
-  testimonials,
-  index,
-}: {
-  testimonials: LandingTestimonial[];
-  index: string;
-}) {
+export function Testimonials({ testimonials }: { testimonials: LandingTestimonial[] }) {
   if (testimonials.length === 0) return null;
   return (
     <Section id="investors">
-      <SectionHead id="investors" index={index} label="Investors" title="In their words." />
-      <ul className={cn(GRID, "mt-16 md:mt-24")}>
+      <SectionHead
+        id="investors"
+        center
+        label="Investors"
+        title={
+          <>
+            In their <span className="a-grad-text">words.</span>
+          </>
+        }
+      />
+      <ul className="mt-14 grid gap-5 md:mt-20 md:grid-cols-2 lg:grid-cols-3">
         {testimonials.map((t) => (
-          <li key={t.id} className="border-rule-strong col-span-4 mb-10 border-t pt-5">
-            <blockquote className="text-ink text-xl leading-snug tracking-[-0.01em]">
+          <li
+            key={t.id}
+            className="a-card a-glass a-lift a-quote a-reveal flex flex-col p-7 md:p-8"
+          >
+            <blockquote className="text-ink-2 flex-1 text-base leading-relaxed">
               &ldquo;{t.body}&rdquo;
             </blockquote>
-            <p className="text-ink-3 mt-5 text-sm">
-              {t.author}
-              {t.location && ` · ${t.location}`}
-            </p>
+            <div className="mt-6 flex items-center gap-3">
+              <span
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-(image:--a-grad) text-sm font-bold text-white"
+                aria-hidden
+              >
+                {t.author.charAt(0).toUpperCase()}
+              </span>
+              <p className="text-sm">
+                <span className="text-ink block font-semibold">{t.author}</span>
+                {t.location && <span className="text-ink-3 block text-xs">{t.location}</span>}
+              </p>
+            </div>
           </li>
         ))}
       </ul>
@@ -599,7 +740,7 @@ export function Testimonials({
 }
 
 // ---------------------------------------------------------------------------
-// FAQ: every answer visible. Questions in columns 1–4, answers 5–12.
+// FAQ: every answer visible.
 // ---------------------------------------------------------------------------
 const FAQS: [string, string][] = [
   [
@@ -628,17 +769,24 @@ const FAQS: [string, string][] = [
   ],
 ];
 
-export function Faq({ index }: { index: string }) {
+export function Faq() {
   return (
     <Section id="faq">
-      <SectionHead id="faq" index={index} label="FAQ" title="Questions worth asking first." />
-      <dl className="mt-16 md:mt-24">
+      <SectionHead
+        id="faq"
+        center
+        label="FAQ"
+        title={
+          <>
+            Questions worth <span className="a-grad-text">asking first.</span>
+          </>
+        }
+      />
+      <dl className="mt-14 grid gap-4 md:mt-20 md:grid-cols-2">
         {FAQS.map(([q, a]) => (
-          <div key={q} className={cn(GRID, "border-rule border-t py-6")}>
-            <dt className="text-ink col-span-4 text-base font-medium">{q}</dt>
-            <dd className="text-ink-2 col-span-4 mt-2 max-w-[64ch] text-base leading-relaxed md:col-span-7 md:col-start-6 md:mt-0">
-              {a}
-            </dd>
+          <div key={q} className="a-card a-glass a-reveal rounded-[20px] p-6 md:p-7">
+            <dt className="a-display text-ink text-lg font-bold">{q}</dt>
+            <dd className="text-ink-2 mt-3 text-[0.9375rem] leading-relaxed">{a}</dd>
           </div>
         ))}
       </dl>
@@ -647,50 +795,84 @@ export function Faq({ index }: { index: string }) {
 }
 
 // ---------------------------------------------------------------------------
+// Closing call to action.
+// ---------------------------------------------------------------------------
+export function ClosingCta() {
+  return (
+    <section className="py-20 md:py-28">
+      <div className={CONTAINER}>
+        <div className="a-card a-reveal relative rounded-[40px] border border-(--a-tint-border) bg-(image:--a-grad-soft) px-6 py-16 text-center shadow-(--a-shadow-lg) backdrop-blur-xl md:px-16 md:py-20">
+          <div
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_50%,rgb(65_105_225/0.14),transparent_60%),radial-gradient(ellipse_at_85%_50%,rgb(224_64_251/0.12),transparent_60%)]"
+            aria-hidden
+          />
+          <h2 className="a-title text-ink relative">
+            Start your first <span className="a-grad-text">cycle.</span>
+          </h2>
+          <p className="text-ink-2 relative mx-auto mt-5 max-w-[52ch] text-lg leading-relaxed font-light">
+            Open an account, choose a tier and fund it in USDT or USDC. Every credit, unlock and
+            payout lands in a ledger you can read.
+          </p>
+          <div className="relative mt-10 flex flex-wrap justify-center gap-3">
+            <Link href="/signup" className="a-btn a-btn--primary a-btn--lg">
+              Open an account
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            <a href="#estimator" className="a-btn a-btn--ghost a-btn--lg">
+              Estimate your target
+            </a>
+          </div>
+          <p className="text-ink-3 relative mt-6 text-xs">
+            Variable target returns, not guaranteed. Capital is at risk.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
 export function SiteFooter({ footer }: { footer: LandingData["footer"] }) {
   return (
-    <footer className="border-ink border-t-2">
-      <div className={cn(CONTAINER, GRID, "py-14")}>
-        <div className="col-span-4 md:col-span-6">
-          <p className="text-ink flex items-center gap-3 text-2xl font-medium tracking-[-0.02em]">
-            <BrandMark className="size-8 shrink-0" />
-            Aurex Capitol
-          </p>
-          <p className="text-ink-3 mt-2 text-sm">
+    <footer className="border-t border-(--a-hairline) bg-(--a-glass) backdrop-blur-md">
+      <div className={cn(CONTAINER, "grid gap-10 py-14 md:grid-cols-12")}>
+        <div className="md:col-span-6">
+          <Logo className="flex items-center gap-2.5" />
+          <p className="text-ink-3 mt-3 text-sm">
             {footer.entity ?? "[Registered operating entity]"} ·{" "}
             {footer.jurisdiction ?? "[Jurisdiction]"}
           </p>
-          <p className="text-ink-3 mt-8 max-w-[60ch] text-xs leading-relaxed">{RISK_DISCLOSURE}</p>
+          <p className="text-ink-3 mt-6 max-w-[60ch] text-xs leading-relaxed">{RISK_DISCLOSURE}</p>
         </div>
-        <div className="col-span-4 mt-10 md:col-span-3 md:mt-0">
-          <p className="text-ink-3 t-index">Legal</p>
-          <ul className="mt-4 grid gap-1 text-sm">
+        <div className="md:col-span-3">
+          <p className="text-ink-3 text-xs font-semibold tracking-[0.06em] uppercase">Legal</p>
+          <ul className="mt-3 grid text-sm">
             {[
               ["/legal/terms", "Terms of Profit-Sharing"],
               ["/legal/risk", "Risk Disclosure"],
               ["/legal/privacy", "Privacy Policy"],
             ].map(([href, label]) => (
               <li key={href}>
-                <Link className="l-link text-ink-2 inline-flex min-h-11 items-center" href={href}>
+                <Link className="a-link text-ink-2 inline-flex min-h-11 items-center" href={href}>
                   {label}
                 </Link>
               </li>
             ))}
           </ul>
         </div>
-        <div className="col-span-4 mt-10 md:col-span-3 md:mt-0">
-          <p className="text-ink-3 t-index">Contact</p>
+        <div className="md:col-span-3">
+          <p className="text-ink-3 text-xs font-semibold tracking-[0.06em] uppercase">Contact</p>
           <a
-            className="l-link text-ink-2 mt-4 inline-flex min-h-11 items-center text-sm"
+            className="a-link text-ink-2 mt-3 inline-flex min-h-11 items-center text-sm"
             href={`mailto:${footer.supportEmail}`}
           >
             {footer.supportEmail}
           </a>
         </div>
       </div>
-      <div className="border-rule border-t">
+      <div className="border-t border-(--a-hairline)">
         <p className={cn(CONTAINER, "text-ink-3 py-6 text-xs")}>
-          © {new Date().getFullYear()} Aurex Capitol
+          © {new Date().getFullYear()} Aurex Capitol · Invest responsibly.
         </p>
       </div>
     </footer>

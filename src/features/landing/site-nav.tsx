@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandMark } from "@/components/brand/brand-mark";
 
@@ -15,8 +14,19 @@ export const SECTIONS = [
   { id: "faq", label: "FAQ" },
 ] as const;
 
-// Solid bar on the 12-column grid, a hairline underneath. The section in
-// view is marked (wayfinding). Mobile: a bottom sheet on a native <dialog>.
+export function Logo({ className }: { className?: string }) {
+  return (
+    <span className={className}>
+      <span className="a-logo">
+        <BrandMark className="size-[18px]" />
+      </span>
+      <span className="a-display text-ink text-lg font-bold tracking-[-0.02em]">Aurex Capitol</span>
+    </span>
+  );
+}
+
+// Floating glass pill. The section in view is marked (wayfinding).
+// Mobile: a bottom sheet on a native <dialog>.
 export function SiteNav() {
   const sheet = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState<string | null>(null);
@@ -38,31 +48,22 @@ export function SiteNav() {
   const close = () => sheet.current?.close();
 
   return (
-    <header className="border-rule bg-paper sticky top-0 z-40 border-b">
+    <header>
       <nav
         aria-label="Primary"
-        className="mx-auto grid h-16 max-w-[1248px] grid-cols-12 items-center gap-x-6 px-6"
+        className="a-nav a-glass-strong flex h-16 items-center justify-between gap-4 pr-2 pl-4 md:pr-2.5 md:pl-5"
       >
-        <Link
-          href="/"
-          className="text-ink col-span-6 flex items-center gap-2.5 text-lg font-medium tracking-[-0.02em] md:col-span-3"
-        >
-          <BrandMark className="size-5 shrink-0" />
-          Aurex Capitol
+        <Link href="/" aria-label="Aurex Capitol home">
+          <Logo className="flex items-center gap-2.5" />
         </Link>
 
-        <ul className="col-span-6 hidden items-center gap-6 md:flex">
+        <ul className="hidden items-center gap-7 lg:flex">
           {SECTIONS.map((s) => (
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
                 aria-current={current === s.id ? "location" : undefined}
-                className={cn(
-                  "l-link flex min-h-11 items-center text-sm transition-colors duration-150",
-                  current === s.id
-                    ? "text-ink underline decoration-1 underline-offset-[6px]"
-                    : "text-ink-2",
-                )}
+                className="a-nav-link"
               >
                 {s.label}
               </a>
@@ -70,18 +71,18 @@ export function SiteNav() {
           ))}
         </ul>
 
-        <div className="col-span-6 flex items-center justify-end gap-1 md:col-span-3">
-          <ThemeToggle className="l-btn l-btn--quiet px-3" />
-          <Link href="/login" className="l-btn l-btn--quiet hidden px-3 sm:inline-flex">
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle className="a-btn a-btn--quiet a-btn--icon" />
+          <Link href="/login" className="a-btn a-btn--ghost hidden sm:inline-flex">
             Log in
           </Link>
-          <Link href="/signup" className="l-btn l-btn--primary hidden sm:inline-flex">
+          <Link href="/signup" className="a-btn a-btn--primary hidden sm:inline-flex">
             Open an account
           </Link>
           <button
             type="button"
             onClick={() => sheet.current?.showModal()}
-            className="l-btn l-btn--quiet px-3 md:hidden"
+            className="a-btn a-btn--quiet a-btn--icon lg:hidden"
             aria-label="Open menu"
             aria-haspopup="dialog"
           >
@@ -96,39 +97,38 @@ export function SiteNav() {
         aria-label="Menu"
         onClick={(e) => e.target === e.currentTarget && close()}
       >
-        <div className="border-rule flex h-16 items-center justify-between border-b px-6">
-          <span className="text-ink flex items-center gap-2.5 text-lg font-medium tracking-[-0.02em]">
-            <BrandMark className="size-5 shrink-0" />
-            Aurex Capitol
-          </span>
+        <div className="flex h-18 items-center justify-between px-6 pt-2">
+          <Logo className="flex items-center gap-2.5" />
           <button
             type="button"
             onClick={close}
-            className="l-btn l-btn--quiet px-3"
+            className="a-btn a-btn--quiet a-btn--icon"
             aria-label="Close menu"
           >
             <X className="size-5" aria-hidden />
           </button>
         </div>
-        <ul>
+        <ul className="px-3">
           {SECTIONS.map((s, i) => (
-            <li key={s.id} className="border-rule border-b">
+            <li key={s.id}>
               <a
                 href={`#${s.id}`}
                 onClick={close}
-                className="text-ink flex min-h-14 items-center gap-4 px-6 text-lg"
+                className="text-ink flex min-h-14 items-center gap-4 rounded-2xl px-3 text-lg font-medium"
               >
-                <span className="text-ink-3 t-index w-6">{String(i + 1).padStart(2, "0")}</span>
+                <span className="a-grad-text a-display w-7 text-sm font-bold">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 {s.label}
               </a>
             </li>
           ))}
         </ul>
         <div className="grid grid-cols-2 gap-3 px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-          <Link href="/login" onClick={close} className="l-btn l-btn--secondary">
+          <Link href="/login" onClick={close} className="a-btn a-btn--ghost">
             Log in
           </Link>
-          <Link href="/signup" onClick={close} className="l-btn l-btn--primary">
+          <Link href="/signup" onClick={close} className="a-btn a-btn--primary">
             Open an account
           </Link>
         </div>

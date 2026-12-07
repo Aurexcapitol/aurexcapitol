@@ -5,8 +5,9 @@ import { formatUsd } from "@/lib/utils";
 
 // Projected value over one cycle (dataviz skill):
 // - Two series on ONE axis, same unit (USD): the locked principal baseline
-//   (flat, quiet gray) and principal + projected accrued profit (emerald).
-//   The band between them is the accrued profit, a 10% emerald wash.
+//   (flat, quiet gray) and principal + projected accrued profit (--l-series:
+//   violet under the aurora theme, emerald elsewhere). The band between
+//   them is the accrued profit, a 12% wash of the series colour.
 // - Emerald passes the palette validator on both grounds (#10B981 on
 //   #090D16 dark, #059669 on #FFFFFF light); the
 //   baseline is a neutral reference line, not a categorical series color.
@@ -84,7 +85,7 @@ export function AccrualChart({ principal, cumulative, cycleDays }: Props) {
 
       <ul className="text-ink-2 mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs" aria-hidden>
         <li className="flex items-center gap-2">
-          <span className="bg-signal-mark h-0.5 w-4" />
+          <span className="h-0.5 w-4 bg-(--l-series)" />
           Principal + projected profit
         </li>
         <li className="flex items-center gap-2">
@@ -147,7 +148,7 @@ export function AccrualChart({ principal, cumulative, cycleDays }: Props) {
             </text>
           ))}
 
-          <path d={area} fill="var(--l-signal-mark)" fillOpacity={0.12} />
+          <path d={area} fill="var(--l-series, var(--l-signal-mark))" fillOpacity={0.12} />
           <line
             x1={PAD.left}
             x2={endX}
@@ -160,7 +161,7 @@ export function AccrualChart({ principal, cumulative, cycleDays }: Props) {
           <path
             d={line}
             fill="none"
-            stroke="var(--l-signal-mark)"
+            stroke="var(--l-series, var(--l-signal-mark))"
             strokeWidth={2}
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -172,7 +173,7 @@ export function AccrualChart({ principal, cumulative, cycleDays }: Props) {
             cx={endX}
             cy={endY}
             r={5}
-            fill="var(--l-signal-mark)"
+            fill="var(--l-series, var(--l-signal-mark))"
             stroke="var(--l-paper)"
             strokeWidth={2}
           />
@@ -191,7 +192,7 @@ export function AccrualChart({ principal, cumulative, cycleDays }: Props) {
                 cx={geo.x(readout.d)}
                 cy={geo.y(principal + readout.profit)}
                 r={4}
-                fill="var(--l-signal-mark)"
+                fill="var(--l-series, var(--l-signal-mark))"
                 stroke="var(--l-paper)"
                 strokeWidth={2}
               />
@@ -208,7 +209,7 @@ export function AccrualChart({ principal, cumulative, cycleDays }: Props) {
 
         {readout && (
           <div
-            className="border-rule-strong bg-paper pointer-events-none absolute top-0 border px-3 py-2 text-xs"
+            className="border-rule-strong bg-paper pointer-events-none absolute top-0 rounded-xl border px-3 py-2 text-xs shadow-(--a-shadow)"
             style={tooltipPos(geo.x(readout.d), width)}
             role="status"
             aria-live="polite"
@@ -217,7 +218,7 @@ export function AccrualChart({ principal, cumulative, cycleDays }: Props) {
               {readout.d === 0 ? "Cycle start" : `Active day ${readout.d}`}
             </p>
             <p className="mt-1 flex items-center gap-2">
-              <span className="bg-signal-mark h-0.5 w-3" />
+              <span className="h-0.5 w-3 bg-(--l-series)" />
               <span className="text-ink num font-semibold">
                 {formatUsd(principal + readout.profit)}
               </span>
@@ -234,7 +235,7 @@ export function AccrualChart({ principal, cumulative, cycleDays }: Props) {
         <summary className="text-ink-2 hover:text-ink inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-xs [&::-webkit-details-marker]:hidden">
           View projection as a table
         </summary>
-        <div className="border-rule mt-1 max-h-56 overflow-auto border">
+        <div className="border-rule mt-1 max-h-56 overflow-auto rounded-xl border">
           <table id={tableId} className="w-full text-left text-xs">
             <thead className="bg-paper text-ink-3 sticky top-0">
               <tr>
