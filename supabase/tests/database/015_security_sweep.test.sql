@@ -2,7 +2,7 @@
 -- or bucket that loosens access fails here and has to be reviewed on purpose.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 -- ---- Tables ---------------------------------------------------------------
 select is_empty(
@@ -29,6 +29,15 @@ select is_empty(
 select ok(not has_table_privilege('authenticated', 'auth.users', 'select')
           and not has_table_privilege('anon', 'auth.users', 'select'),
   'auth.users is not readable through the API');
+
+select is_empty(
+  $$select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p')
+      and not (has_table_privilege('service_role', c.oid, 'select')
+               and has_table_privilege('service_role', c.oid, 'insert')
+               and has_table_privilege('service_role', c.oid, 'update')
+               and has_table_privilege('service_role', c.oid, 'delete'))$$,
+  'the server role can read and write every table (hosted projects do not grant this by default)');
 
 -- ---- Functions ------------------------------------------------------------
 select is_empty(

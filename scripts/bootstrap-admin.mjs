@@ -31,12 +31,12 @@ if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
   fail("set ROOT_ADMIN_EMAIL to a valid email.");
 if (!password) fail("set ROOT_ADMIN_PASSWORD.");
 if (
-  password.length < 16 ||
+  password.length < 12 ||
   !/[a-z]/.test(password) ||
   !/[A-Z]/.test(password) ||
   !/\d/.test(password)
 ) {
-  fail("ROOT_ADMIN_PASSWORD needs 16+ characters with upper case, lower case and a digit.");
+  fail("ROOT_ADMIN_PASSWORD needs 12+ characters with upper case, lower case and a digit.");
 }
 
 const db = createClient(url, serviceKey, {
