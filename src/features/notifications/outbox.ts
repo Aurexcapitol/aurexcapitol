@@ -45,6 +45,22 @@ function getMailer(): Mailer | null {
   return mailer;
 }
 
+/**
+ * Sends one email right away, outside the queue (sign-in codes can't wait for
+ * the worker). Returns false when SMTP isn't configured.
+ */
+export async function sendEmailNow(msg: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}) {
+  const transport = getMailer();
+  if (!transport) return false;
+  await transport.sendMail({ from: serverEnv().SMTP_FROM!, ...msg });
+  return true;
+}
+
 function errorText(e: unknown) {
   return e instanceof Error ? e.message : String(e);
 }

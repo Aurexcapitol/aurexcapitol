@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { maskEmail } from "@/features/auth/mask";
 import { formatUsd } from "@/lib/utils";
 
 // Staff-only activity: the admin_actions audit trail (every console change,
@@ -65,6 +66,7 @@ const ACTION_LABEL: Record<string, string> = {
   PROFITS_RESUMED: "Resumed daily profits",
   MULTIPLIER_CHANGED: "Changed multiplier",
   PROFIT_RUN_MANUAL: "Ran the daily batch",
+  ADMIN_SIGNIN_EMAIL_CODE: "Signed in with an email code",
   PACKAGE_CREATED: "Created tier",
   PACKAGE_UPDATED: "Edited tier",
   PACKAGE_DELETED: "Deleted tier",
@@ -179,6 +181,8 @@ export function summarize(action: string, raw: Json): string {
       return `From ${show(d.author_display_name)}`;
     case "TESTIMONIAL_UPDATED":
       return changes(d as Record<string, Json>);
+    case "ADMIN_SIGNIN_EMAIL_CODE":
+      return `Code sent to ${maskEmail(String(d.sent_to ?? ""))}`;
     default:
       return "";
   }

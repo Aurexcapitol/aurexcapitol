@@ -25,6 +25,8 @@ const serverSchema = z.object({
   SMTP_FROM: z.string().optional(),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   TELEGRAM_ADMIN_CHAT_ID: z.string().optional(),
+  // The one inbox that receives admin sign-in codes (never the admin's own address).
+  ADMIN_OTP_EMAIL: z.email().default("aurexcapital02@gmail.com"),
 });
 
 export type PublicEnv = z.infer<typeof publicSchema>;
@@ -68,6 +70,7 @@ export function serverEnv(): ServerEnv {
     ...process.env,
     SUPABASE_SERVICE_ROLE_KEY: serviceKey(),
     CRON_SECRET: process.env.CRON_SECRET || undefined,
+    ADMIN_OTP_EMAIL: process.env.ADMIN_OTP_EMAIL || undefined,
   });
   if (!parsed.success) {
     throw new Error(`Invalid server environment: ${formatIssues(parsed.error)}`);

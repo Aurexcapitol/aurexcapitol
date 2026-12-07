@@ -1,6 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { REFERRAL_COOKIE, REFERRAL_COOKIE_MAX_AGE } from "@/features/auth/constants";
+import {
+  ADMIN_EMAIL_MFA_COOKIE,
+  REFERRAL_COOKIE,
+  REFERRAL_COOKIE_MAX_AGE,
+} from "@/features/auth/constants";
 import { THEME_BOOT_SCRIPT } from "@/components/theme/theme-script";
 import {
   buildCsp,
@@ -87,7 +91,11 @@ export async function proxy(request: NextRequest) {
 
   if (isProtected && signedIn) {
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal && aal.currentLevel === "aal1" && aal.nextLevel === "aal2") {
+    // An admin session that passed an emailed code is not sent to the
+    // authenticator prompt. The cookie is only a hint; the database decides.
+    const emailVerified =
+      request.cookies.get(ADMIN_EMAIL_MFA_COOKIE)?.value === data?.claims?.session_id;
+    if (aal && aal.currentLevel === "aal1" && aal.nextLevel === "aal2" && !emailVerified) {
       return redirectKeepingCookies(request, response, "/mfa", pathname);
     }
   }

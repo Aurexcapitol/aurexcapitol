@@ -66,6 +66,20 @@ function spec(template: string, p: EmailPayload, appUrl: string): Spec {
     "If you did not request this, contact support immediately and change your password.";
 
   switch (template) {
+    case "admin_signin_code":
+      return {
+        subject: `${str(p.code)} is your admin sign-in code`,
+        heading: "Admin sign-in code",
+        intro:
+          "Use this code to finish signing in to the admin console. It expires in 10 minutes and works once.",
+        rows: [
+          ["Code", str(p.code)],
+          ["Admin account", str(p.account)],
+          ["Requested from", str(p.ip) || "unknown"],
+          ["Time", utc(p.at)],
+        ],
+        note: "If nobody on your team is signing in right now, someone has the admin password: change it now and reset the account's two-factor.",
+      };
     case "deposit_received":
       return {
         subject: topUp ? "We received your top-up" : "We received your deposit",

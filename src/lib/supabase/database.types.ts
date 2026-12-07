@@ -57,6 +57,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"admin_email_otps": {
+                  Row: {
+                    "attempts": number,"code_hash": string,"consumed_at": string | null,"created_at": string,"expires_at": string,"id": string,"sent_to": string,"session_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"code_hash": string,"consumed_at"?: string | null,"created_at"?: string,"expires_at": string,"id"?: string,"sent_to": string,"session_id": string,"user_id": string
+                  }
+                  Update: {
+                    "attempts"?: number,"code_hash"?: string,"consumed_at"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"sent_to"?: string,"session_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_email_otps_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"admin_mfa_sessions": {
+                  Row: {
+                    "expires_at": string,"method": string,"session_id": string,"user_id": string,"verified_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expires_at": string,"method": string,"session_id": string,"user_id": string,"verified_at"?: string
+                  }
+                  Update: {
+                    "expires_at"?: string,"method"?: string,"session_id"?: string,"user_id"?: string,"verified_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_mfa_sessions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"daily_profit_runs": {
                   Row: {
                     "cycles_completed": number,"error": string | null,"exits_matured": number,"finished_at": string | null,"multiplier_used": number | null,"run_date": string,"started_at": string,"status": Database["public"]['Enums']["run_status"],"total_profit_usd": number,"total_referral_usd": number,"triggered_by": Database["public"]['Enums']["run_trigger"],"users_credited": number
@@ -693,6 +733,12 @@ isOneToOne: false
                            },
 "mask_referee":
 { Args: { "p": Omit<Database["public"]['Tables']["profiles"]['Row'], Database["public"]['Tables']["profiles"]['ComputedFields']> }; Returns: string
+                           },
+"mfa_email_otp_issue":
+{ Args: { "p_code": string,"p_sent_to": string,"p_session_id": string,"p_user_id": string }; Returns: string
+                           },
+"mfa_email_otp_verify":
+{ Args: { "p_code": string,"p_session_id": string,"p_user_id": string }; Returns: boolean
                            },
 "my_referral_earnings":
 { Args: { "max_rows"?: number }; Returns: {

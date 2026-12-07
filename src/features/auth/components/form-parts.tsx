@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Loader2 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -40,13 +40,22 @@ export function AuthCard({
 export function SubmitButton({
   children,
   pendingLabel,
+  variant,
 }: {
   children: ReactNode;
   pendingLabel?: string;
+  variant?: ComponentProps<typeof Button>["variant"];
 }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="lg" className="w-full" disabled={pending} aria-busy={pending}>
+    <Button
+      type="submit"
+      size="lg"
+      variant={variant}
+      className="w-full"
+      disabled={pending}
+      aria-busy={pending}
+    >
       {pending ? (
         <>
           <Loader2 aria-hidden className="size-4 animate-spin" />

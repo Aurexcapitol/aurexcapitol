@@ -53,8 +53,9 @@ export async function requireUser(next = "/dashboard"): Promise<SessionUser> {
 }
 
 /**
- * Admin role AND a TOTP-verified session (spec 1.14). Admins without a TOTP
- * factor are sent to enrol one; admins with a factor are sent to the challenge.
+ * Admin role AND a second factor (spec 1.14): an authenticator-verified (aal2)
+ * session, or one that passed an emailed code (checked by public.is_admin()).
+ * Otherwise the admin is sent to /mfa, which offers both.
  */
 export async function requireAdmin(
   next = "/admin",
@@ -65,9 +66,8 @@ export async function requireAdmin(
 
   if (user.aal !== "aal2") {
     const supabase = await createClient();
-    const { data } = await supabase.auth.mfa.listFactors();
-    const hasTotp = (data?.totp ?? []).some((f) => f.status === "verified");
-    redirect(`${hasTotp ? "/mfa" : "/mfa/setup"}?next=${encodeURIComponent(next)}`);
+    const { data: emailVerified } = await supabase.rpc("is_admin");
+    if (!emailVerified) redirect(`/mfa?next=${encodeURIComponent(next)}`);
   }
   return { user, profile };
 }

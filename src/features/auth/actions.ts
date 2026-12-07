@@ -156,8 +156,9 @@ export async function logIn(_prev: FormState, formData: FormData): Promise<FormS
     redirect(`/mfa?next=${encodeURIComponent(next)}`);
   }
   if (isAdmin && aal?.currentLevel !== "aal2") {
-    // No verified authenticator yet: two-factor is mandatory for staff (spec 1.14).
-    redirect(`/mfa/setup?next=${encodeURIComponent(next)}`);
+    // Two-factor is mandatory for staff (spec 1.14): /mfa offers an emailed
+    // code, or setting up an authenticator app.
+    redirect(`/mfa?next=${encodeURIComponent(next)}`);
   }
   redirect(next);
 }

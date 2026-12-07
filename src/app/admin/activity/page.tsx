@@ -128,8 +128,8 @@ export default async function ActivityPage({ searchParams }: PageProps<"/admin/a
                 <span className="text-ink-3 block truncate text-xs">{a.email}</span>
               </span>
               <span className="flex items-center gap-4">
-                <StatusMark tone={a.totp ? "ok" : "bad"}>
-                  {a.totp ? "Two-factor on" : "Two-factor not set up"}
+                <StatusMark tone="ok">
+                  {a.totp ? "Authenticator app or email code" : "Email code"}
                 </StatusMark>
                 <Link
                   href={href("log", { admin: a.id })}

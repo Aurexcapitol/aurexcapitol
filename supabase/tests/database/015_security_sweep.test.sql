@@ -73,7 +73,8 @@ select is_empty(
     where n.nspname = 'public'
       and p.proname in ('run_daily_profits', 'profit_runs_due', 'claim_email_outbox', 'claim_admin_alerts',
                         'finish_email_outbox', 'finish_admin_alert', 'alert_admins', 'notify',
-                        'log_admin_action', 'assert_admin', 'submit_deposit')
+                        'log_admin_action', 'assert_admin', 'submit_deposit',
+                        'mfa_email_otp_issue', 'mfa_email_otp_verify')
       and (has_function_privilege('authenticated', p.oid, 'execute')
            or has_function_privilege('anon', p.oid, 'execute'))$$,
   'engine, outbox, alert and audit internals are service-role only');
