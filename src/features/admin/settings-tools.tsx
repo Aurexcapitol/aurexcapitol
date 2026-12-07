@@ -125,6 +125,8 @@ export function GeneralForm({ g }: { g: GeneralSettings }) {
     legalName: g.legalName,
     jurisdiction: g.jurisdiction,
     supportEmail: g.supportEmail,
+    supportWhatsapp: g.supportWhatsapp,
+    supportTelegram: g.supportTelegram,
   });
   const { pending, run } = useAdminAction();
   const set = (k: keyof GeneralInput) => (e: { target: { value: string } }) =>
@@ -199,6 +201,33 @@ export function GeneralForm({ g }: { g: GeneralSettings }) {
             type="email"
             value={v.supportEmail}
             onChange={set("supportEmail")}
+          />
+        </Field>
+        <Field
+          id={f("swa")}
+          label="Support chat: WhatsApp"
+          hint="Number with country code (+234 801 234 5678) or a wa.me link. Shown to everyone in the chat button. Leave empty to hide."
+        >
+          <Input
+            id={f("swa")}
+            inputMode="tel"
+            autoComplete="off"
+            placeholder="+234 801 234 5678"
+            value={v.supportWhatsapp}
+            onChange={set("supportWhatsapp")}
+          />
+        </Field>
+        <Field
+          id={f("stg")}
+          label="Support chat: Telegram"
+          hint="@username, number with country code, or a t.me link. Shown to everyone in the chat button. Leave empty to hide."
+        >
+          <Input
+            id={f("stg")}
+            autoComplete="off"
+            placeholder="@aurexsupport"
+            value={v.supportTelegram}
+            onChange={set("supportTelegram")}
           />
         </Field>
       </div>

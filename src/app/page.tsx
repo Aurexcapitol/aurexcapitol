@@ -17,6 +17,8 @@ import {
   Tiers,
 } from "@/features/landing/sections";
 import { SiteNav } from "@/features/landing/site-nav";
+import { ChatFab } from "@/features/support/chat-fab";
+import { getSupportContacts } from "@/features/support/contacts";
 
 // Public marketing page. Data is anonymous and cookie-less, so the page is
 // statically rendered and refreshed every minute (payouts, tiers, toggles).
@@ -32,7 +34,7 @@ export const viewport: Viewport = {
 };
 
 export default async function HomePage() {
-  const data = await getLandingData();
+  const [data, contacts] = await Promise.all([getLandingData(), getSupportContacts()]);
 
   return (
     <div className="aurora flex min-h-full flex-1 flex-col overflow-x-clip">
@@ -72,6 +74,7 @@ export default async function HomePage() {
         <ClosingCta />
       </main>
       <SiteFooter footer={data.footer} />
+      <ChatFab contacts={contacts} />
     </div>
   );
 }

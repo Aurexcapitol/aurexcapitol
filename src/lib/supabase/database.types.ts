@@ -369,14 +369,14 @@ isOneToOne: false
                   ]
                 },"system_settings": {
                   Row: {
-                    "daily_rate_multiplier": number,"homepage_feed_enabled": boolean,"id": boolean,"jurisdiction": string | null,"legal_entity_name": string | null,"min_withdrawal_usd": number,"profits_paused": boolean,"referral_commission_pct": number,"risk_terms_version": string,"support_email": string,"updated_at": string,"updated_by": string | null,"vip_chat_telegram_url": string | null,"vip_chat_whatsapp_url": string | null
+                    "daily_rate_multiplier": number,"homepage_feed_enabled": boolean,"id": boolean,"jurisdiction": string | null,"legal_entity_name": string | null,"min_withdrawal_usd": number,"profits_paused": boolean,"referral_commission_pct": number,"risk_terms_version": string,"support_email": string,"support_telegram_url": string | null,"support_whatsapp_url": string | null,"updated_at": string,"updated_by": string | null,"vip_chat_telegram_url": string | null,"vip_chat_whatsapp_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "daily_rate_multiplier"?: number,"homepage_feed_enabled"?: boolean,"id"?: boolean,"jurisdiction"?: string | null,"legal_entity_name"?: string | null,"min_withdrawal_usd"?: number,"profits_paused"?: boolean,"referral_commission_pct"?: number,"risk_terms_version"?: string,"support_email"?: string,"updated_at"?: string,"updated_by"?: string | null,"vip_chat_telegram_url"?: string | null,"vip_chat_whatsapp_url"?: string | null
+                    "daily_rate_multiplier"?: number,"homepage_feed_enabled"?: boolean,"id"?: boolean,"jurisdiction"?: string | null,"legal_entity_name"?: string | null,"min_withdrawal_usd"?: number,"profits_paused"?: boolean,"referral_commission_pct"?: number,"risk_terms_version"?: string,"support_email"?: string,"support_telegram_url"?: string | null,"support_whatsapp_url"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vip_chat_telegram_url"?: string | null,"vip_chat_whatsapp_url"?: string | null
                   }
                   Update: {
-                    "daily_rate_multiplier"?: number,"homepage_feed_enabled"?: boolean,"id"?: boolean,"jurisdiction"?: string | null,"legal_entity_name"?: string | null,"min_withdrawal_usd"?: number,"profits_paused"?: boolean,"referral_commission_pct"?: number,"risk_terms_version"?: string,"support_email"?: string,"updated_at"?: string,"updated_by"?: string | null,"vip_chat_telegram_url"?: string | null,"vip_chat_whatsapp_url"?: string | null
+                    "daily_rate_multiplier"?: number,"homepage_feed_enabled"?: boolean,"id"?: boolean,"jurisdiction"?: string | null,"legal_entity_name"?: string | null,"min_withdrawal_usd"?: number,"profits_paused"?: boolean,"referral_commission_pct"?: number,"risk_terms_version"?: string,"support_email"?: string,"support_telegram_url"?: string | null,"support_whatsapp_url"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vip_chat_telegram_url"?: string | null,"vip_chat_whatsapp_url"?: string | null
                   }
                   Relationships: [
                     {
@@ -698,8 +698,14 @@ isOneToOne: false
 "clean_reason":
 { Args: { "p_reason": string }; Returns: string
                            },
+"clean_telegram":
+{ Args: { "p_value": string }; Returns: string
+                           },
 "clean_url":
 { Args: { "p_label": string,"p_url": string }; Returns: string
+                           },
+"clean_whatsapp":
+{ Args: { "p_value": string }; Returns: string
                            },
 "create_ticket":
 { Args: { "p_attachment_path"?: string,"p_body": string,"p_category": Database["public"]['Enums']["ticket_category"],"p_deposit_id"?: string,"p_subject": string,"p_withdrawal_id"?: string }; Returns: string

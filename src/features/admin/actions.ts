@@ -384,6 +384,8 @@ export type GeneralInput = {
   legalName: string;
   jurisdiction: string;
   supportEmail: string;
+  supportWhatsapp: string;
+  supportTelegram: string;
 };
 
 async function writeSettings(patch: Record<string, Json>, message: string) {
@@ -409,6 +411,8 @@ export async function updateGeneralSettings(input: GeneralInput): Promise<AdminR
       legal_entity_name: input.legalName,
       jurisdiction: input.jurisdiction,
       support_email: input.supportEmail,
+      support_whatsapp_url: input.supportWhatsapp,
+      support_telegram_url: input.supportTelegram,
     },
     "Settings saved.",
   );

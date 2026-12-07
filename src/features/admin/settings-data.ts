@@ -14,6 +14,8 @@ export type GeneralSettings = {
   legalName: string;
   jurisdiction: string;
   supportEmail: string;
+  supportWhatsapp: string;
+  supportTelegram: string;
   riskTermsVersion: string;
   updatedAt: string;
   updatedBy: string | null;
@@ -134,6 +136,8 @@ export async function getSettingsPage(): Promise<SettingsPage> {
       legalName: (g.legal_entity_name as string | null) ?? "",
       jurisdiction: (g.jurisdiction as string | null) ?? "",
       supportEmail: String(g.support_email ?? ""),
+      supportWhatsapp: (g.support_whatsapp_url as string | null) ?? "",
+      supportTelegram: (g.support_telegram_url as string | null) ?? "",
       riskTermsVersion: String(g.risk_terms_version ?? ""),
       updatedAt: String(g.updated_at),
       updatedBy: (g.updated_by_name as string | null) ?? null,

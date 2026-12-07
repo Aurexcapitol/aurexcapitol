@@ -10,6 +10,8 @@ import { getTradingStatus } from "@/features/dashboard/overview";
 import { StatusBanner } from "@/features/dashboard/status-banner";
 import { NotificationBell } from "@/features/notifications/bell";
 import { getBellData } from "@/features/notifications/data";
+import { ChatFab } from "@/features/support/chat-fab";
+import { getSupportContacts } from "@/features/support/contacts";
 
 // The portal shares the landing page's light/dark themes.
 export const viewport: Viewport = {
@@ -22,10 +24,11 @@ export const viewport: Viewport = {
 
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   const user = await requireUser("/dashboard");
-  const [profile, status, bell] = await Promise.all([
+  const [profile, status, bell, contacts] = await Promise.all([
     getProfile(),
     getTradingStatus(),
     getBellData(),
+    getSupportContacts(),
   ]);
   // A verified token whose account is gone (deleted user, local db reset).
   if (!profile) redirect("/auth/session-ended");
@@ -51,6 +54,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       >
         {children}
       </AppShell>
+      <ChatFab contacts={contacts} placement="portal" />
     </ToastProvider>
   );
 }

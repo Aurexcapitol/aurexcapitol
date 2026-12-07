@@ -1,0 +1,281 @@
+/*
+ * Floating support chat button (src/features/support/chat-fab.tsx).
+ * Self-contained: it reads only the --l-* roles, which both the Swiss portal
+ * and the Aurora landing define on <html>, so it fits either theme. The
+ * gradient is the Aurora call-to-action gradient.
+ */
+@layer components {
+  .chat-fab {
+    --fab-grad: linear-gradient(135deg, #4169e1 0%, #7c3aed 55%, #c026d3 100%);
+    --fab-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .chat-fab {
+      right: 1.5rem;
+      bottom: 1.5rem;
+    }
+  }
+
+  /* Portal phones: sit above the fixed bottom nav */
+  .chat-fab[data-placement="portal"] {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 768px) {
+    .chat-fab[data-placement="portal"] {
+      bottom: 1.5rem;
+    }
+  }
+
+  /* ---- The button ------------------------------------------------------- */
+  .chat-fab-button {
+    position: relative;
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--fab-grad);
+    color: #fff;
+    box-shadow:
+      0 10px 30px rgb(124 58 237 / 0.4),
+      0 2px 6px rgb(15 14 13 / 0.15);
+    pointer-events: auto;
+    transition:
+      transform 220ms var(--fab-ease),
+      box-shadow 220ms var(--fab-ease);
+  }
+
+  /* Two soft rings on arrival, then still */
+  .chat-fab-button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--fab-grad);
+    opacity: 0;
+    animation: chat-fab-ping 2.4s var(--fab-ease) 1.2s 2;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .chat-fab-button:active {
+    transform: scale(0.94);
+  }
+
+  .chat-fab-button:focus-visible {
+    outline: 2px solid #7c3aed;
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chat-fab-button:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow:
+        0 14px 38px rgb(124 58 237 / 0.5),
+        0 2px 6px rgb(15 14 13 / 0.15);
+    }
+  }
+
+  .chat-fab-icon {
+    grid-area: 1 / 1;
+    transition:
+      transform 260ms var(--fab-ease),
+      opacity 180ms ease;
+  }
+
+  .chat-fab-icon--close {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+
+  .chat-fab[data-open] .chat-fab-icon--chat {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+  }
+
+  .chat-fab[data-open] .chat-fab-icon--close {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---- The panel ------------------------------------------------------- */
+  .chat-fab-panel {
+    width: min(20rem, calc(100vw - 2rem));
+    overflow: hidden;
+    border: 1px solid var(--l-rule, #e8e5df);
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--l-paper, #fff) 90%, transparent);
+    color: var(--l-ink, #0f0e0d);
+    box-shadow:
+      0 24px 60px rgb(65 105 225 / 0.18),
+      0 4px 16px rgb(15 14 13 / 0.1);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    transform-origin: bottom right;
+    visibility: hidden;
+    transition:
+      opacity 200ms var(--fab-ease),
+      transform 260ms var(--fab-ease),
+      visibility 0s linear 260ms;
+  }
+
+  .chat-fab[data-open] .chat-fab-panel {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 200ms var(--fab-ease),
+      transform 260ms var(--fab-ease),
+      visibility 0s;
+  }
+
+  .chat-fab-head {
+    position: relative;
+    padding: 1.125rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--l-rule, #e8e5df);
+  }
+
+  .chat-fab-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--fab-grad);
+  }
+
+  .chat-fab-title {
+    font-family: var(--font-syne), var(--font-sans), sans-serif;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .chat-fab-lede {
+    margin-top: 0.25rem;
+    color: var(--l-ink-2, #4a4844);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .chat-fab-row {
+    display: flex;
+    min-height: 3.75rem;
+    align-items: center;
+    gap: 0.875rem;
+    border-radius: 16px;
+    padding: 0.625rem 0.75rem;
+    transition: background-color 150ms ease;
+  }
+
+  .chat-fab-row:focus-visible {
+    outline: 2px solid #7c3aed;
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chat-fab-row:hover {
+      background: color-mix(in srgb, #7c3aed 8%, transparent);
+    }
+
+    .chat-fab-row:hover .chat-fab-arrow {
+      transform: translate(2px, -2px);
+      color: var(--l-ink, #0f0e0d);
+    }
+  }
+
+  .chat-fab-tile {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 14px;
+    color: #fff;
+  }
+
+  .chat-fab-tile[data-brand="whatsapp"] {
+    background: #25d366;
+    box-shadow: 0 6px 16px rgb(37 211 102 / 0.3);
+  }
+
+  .chat-fab-tile[data-brand="telegram"] {
+    background: #26a5e4;
+    box-shadow: 0 6px 16px rgb(38 165 228 / 0.3);
+  }
+
+  .chat-fab-name {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .chat-fab-sub {
+    display: block;
+    overflow: hidden;
+    color: var(--l-ink-3, #6b675f);
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chat-fab-arrow {
+    color: var(--l-ink-3, #6b675f);
+    transition:
+      transform 200ms var(--fab-ease),
+      color 150ms ease;
+  }
+
+  .chat-fab-foot {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-top: 1px solid var(--l-rule, #e8e5df);
+    color: var(--l-ink-2, #4a4844);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chat-fab-foot:hover {
+      color: var(--l-ink, #0f0e0d);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-fab-button::before {
+      animation: none;
+    }
+
+    .chat-fab-panel,
+    .chat-fab[data-open] .chat-fab-panel {
+      transform: none;
+    }
+  }
+}
+
+@keyframes chat-fab-ping {
+  0% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
