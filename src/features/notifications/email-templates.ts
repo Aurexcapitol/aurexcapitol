@@ -66,6 +66,25 @@ function spec(template: string, p: EmailPayload, appUrl: string): Spec {
     "If you did not request this, contact support immediately and change your password.";
 
   switch (template) {
+    case "confirm_signup": {
+      const name = str(p.name).trim();
+      return {
+        subject: "Confirm your Aurex Capitol email",
+        heading: "Confirm your email",
+        intro: `${name ? `Welcome, ${name}. ` : ""}Confirm this address to activate your account. The link works once; open it on any device.`,
+        note: "If you did not create an account, ignore this email and nothing will happen.",
+        cta: { label: "Confirm email", href: link },
+      };
+    }
+    case "reset_password":
+      return {
+        subject: "Reset your Aurex Capitol password",
+        heading: "Reset your password",
+        intro:
+          "We received a request to reset your password. The link works once and signs you in so you can choose a new one.",
+        note: "If you did not ask for this, ignore this email: your password stays the same.",
+        cta: { label: "Choose a new password", href: link },
+      };
     case "admin_signin_code":
       return {
         subject: `${str(p.code)} is your admin sign-in code`,

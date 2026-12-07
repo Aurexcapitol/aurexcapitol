@@ -5,6 +5,23 @@ import { formatAlert } from "./telegram-format";
 const opts = { appUrl: "https://app.example.com", appName: "Aurex Capitol" };
 
 describe("renderEmail", () => {
+  it("renders auth links (confirm sign-up, reset password) inside the app", () => {
+    const link = "/auth/confirm?token_hash=abc&type=signup&next=%2Fdashboard";
+    const m = renderEmail("confirm_signup", { link, name: "Ada <x>" }, opts);
+    expect(m.subject).toBe("Confirm your Aurex Capitol email");
+    expect(m.text).toContain("Welcome, Ada <x>.");
+    expect(m.html).toContain("Welcome, Ada &lt;x&gt;.");
+    expect(m.html).toContain(`href="https://app.example.com${link.replace(/&/g, "&amp;")}"`);
+
+    const r = renderEmail(
+      "reset_password",
+      { link: "/auth/confirm?token_hash=z&type=recovery" },
+      opts,
+    );
+    expect(r.subject).toBe("Reset your Aurex Capitol password");
+    expect(r.text).toContain("https://app.example.com/auth/confirm?token_hash=z&type=recovery");
+  });
+
   it("renders a withdrawal request with amounts, wallet and an absolute link", () => {
     const m = renderEmail(
       "withdrawal_requested",

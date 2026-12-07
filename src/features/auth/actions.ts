@@ -4,10 +4,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { publicEnv } from "@/lib/env";
+import { log } from "@/lib/log";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { resendSignupEmail, sendPasswordResetEmail, signUpWithEmail } from "./auth-mail";
 import { REFERRAL_COOKIE } from "./constants";
 import {
   forgotPasswordSchema,
@@ -25,6 +27,11 @@ const TOO_MANY = "Too many attempts. Please wait a few minutes and try again.";
 async function limited(action: string, limit: number, windowMs: number) {
   const ip = (await clientIp()) ?? "unknown";
   return !rateLimit(`${action}:${ip}`, limit, windowMs).allowed;
+}
+
+/** Caps auth emails per address, whatever IPs the requests come from. */
+function mailLimited(email: string) {
+  return !rateLimit(`auth-mail:${email}`, 3, 15 * 60_000).allowed;
 }
 
 function fieldErrors(error: z.ZodError): FormState["fieldErrors"] {
@@ -48,23 +55,31 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const refRaw = cookieStore.get(REFERRAL_COOKIE)?.value;
   const ref = refRaw ? referralCodeSchema.safeParse(refRaw) : null;
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
+  const verifyPage = `/verify-email?email=${encodeURIComponent(parsed.data.email)}`;
+  // Over the per-address cap: answer as if it worked (no email is sent).
+  if (mailLimited(parsed.data.email)) redirect(verifyPage);
+
+  // The account is created and the confirmation link emailed through our
+  // SMTP (auth-mail.ts); Supabase itself sends nothing.
+  const result = await signUpWithEmail({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: {
-      emailRedirectTo: `${publicEnv().NEXT_PUBLIC_APP_URL}/auth/confirm?next=/dashboard`,
-      data: {
-        full_name: parsed.data.fullName,
-        ...(ref?.success ? { referral_code: ref.data } : {}),
-      },
+    data: {
+      full_name: parsed.data.fullName,
+      ...(ref?.success ? { referral_code: ref.data } : {}),
     },
   });
 
-  if (error) {
+  if (!result.ok) {
+    // An already-confirmed address gets the same answer as a new one (no
+    // account enumeration); it simply receives no email.
+    if (result.code === "email_exists") redirect(verifyPage);
+    if (result.code !== "weak_password") {
+      log.error("auth.signup.failed", { code: result.code, error: result.message });
+    }
     return {
       message:
-        error.code === "weak_password"
+        result.code === "weak_password"
           ? "That password is too weak or has appeared in a data breach. Choose another."
           : "We couldn't create your account. Please try again.",
       values,
@@ -72,21 +87,25 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   }
 
   // Record the sign-up IP server-side (never trusted from the client) for
-  // self-referral checks (spec 3.8). Supabase returns a user with no
-  // identities when the email already exists; there is nothing to update then.
-  const userId = data.user?.identities?.length ? data.user.id : null;
+  // self-referral checks (spec 3.8). Only the first sign-up sets it: a repeat
+  // sign-up of an unconfirmed address must not overwrite it.
+  const userId = result.user.id;
   const ip = await clientIp();
-  if (userId && ip) {
+  if (ip) {
     try {
-      await createAdminClient().from("profiles").update({ registration_ip: ip }).eq("id", userId);
+      await createAdminClient()
+        .from("profiles")
+        .update({ registration_ip: ip })
+        .eq("id", userId)
+        .is("registration_ip", null);
     } catch {
       // Non-critical: never block sign-up on this.
     }
   }
-  if (userId) cookieStore.delete(REFERRAL_COOKIE);
+  cookieStore.delete(REFERRAL_COOKIE);
 
   // Same message whether or not the email already existed (no account enumeration).
-  redirect(`/verify-email?email=${encodeURIComponent(parsed.data.email)}`);
+  redirect(verifyPage);
 }
 
 /** Re-sends the sign-up confirmation link. Same answer whether or not the account exists. */
@@ -95,12 +114,7 @@ export async function resendConfirmation(_prev: FormState, formData: FormData): 
   const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
 
-  const supabase = await createClient();
-  await supabase.auth.resend({
-    type: "signup",
-    email: parsed.data.email,
-    options: { emailRedirectTo: `${publicEnv().NEXT_PUBLIC_APP_URL}/auth/confirm?next=/dashboard` },
-  });
+  if (!mailLimited(parsed.data.email)) await resendSignupEmail(parsed.data.email);
   return {
     ok: true,
     message: "If that address is waiting for confirmation, a new link is on its way.",
@@ -181,10 +195,7 @@ export async function requestPasswordReset(
   const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
 
-  const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${publicEnv().NEXT_PUBLIC_APP_URL}/auth/confirm?next=/reset-password`,
-  });
+  if (!mailLimited(parsed.data.email)) await sendPasswordResetEmail(parsed.data.email);
 
   // Always the same answer (no account enumeration).
   return {
