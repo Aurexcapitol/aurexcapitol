@@ -2,6 +2,7 @@ import type { Viewport } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { BrandMark } from "@/components/brand/brand-mark";
 
 export const viewport: Viewport = {
   colorScheme: "light dark",
@@ -31,7 +32,11 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
     <div className="swiss bg-paper text-ink flex min-h-dvh flex-col">
       <header className="border-rule border-b">
         <div className="mx-auto flex h-16 max-w-[1248px] items-center justify-between px-6">
-          <Link href="/" className="text-ink text-lg font-medium tracking-[-0.02em]">
+          <Link
+            href="/"
+            className="text-ink flex items-center gap-2.5 text-lg font-medium tracking-[-0.02em]"
+          >
+            <BrandMark className="size-5 shrink-0" />
             Aurex Capitol
           </Link>
           <ThemeToggle className="l-btn l-btn--quiet px-3" />

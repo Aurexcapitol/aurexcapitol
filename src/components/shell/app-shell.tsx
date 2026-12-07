@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useRef, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { isActive, NAV, type ShellVariant } from "./nav-config";
+import { BrandMark } from "@/components/brand/brand-mark";
 
 // Sidebar collapse is a per-device convenience kept in localStorage. The
 // in-memory fallback keeps the toggle working when storage is blocked.
@@ -83,13 +84,15 @@ export function AppShell({
         )}
       >
         <div className="border-rule flex h-16 items-center border-b px-5">
-          <Link href={home} className="flex min-w-0 items-baseline gap-2">
+          <Link href={home} className="text-ink flex min-w-0 items-center gap-2.5">
             {collapsed ? (
-              <span className="text-ink text-lg font-medium tracking-[-0.02em]">
-                A<span className="sr-only">urex Capitol, home</span>
-              </span>
+              <>
+                <BrandMark className="size-6 shrink-0" />
+                <span className="sr-only">Aurex Capitol, home</span>
+              </>
             ) : (
               <>
+                <BrandMark className="size-5 shrink-0" />
                 <span className="text-ink truncate text-lg font-medium tracking-[-0.02em]">
                   Aurex Capitol
                 </span>
@@ -161,8 +164,9 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header className="border-rule bg-paper sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 md:h-16 md:px-8">
-          <Link href={home} className="md:hidden">
-            <span className="text-ink text-base font-medium tracking-[-0.02em]">Aurex Capitol</span>
+          <Link href={home} className="text-ink flex items-center gap-2 md:hidden">
+            <BrandMark className="size-5 shrink-0" />
+            <span className="text-base font-medium tracking-[-0.02em]">Aurex Capitol</span>
             <span className="sr-only">, home</span>
           </Link>
           <div className="hidden md:block" />

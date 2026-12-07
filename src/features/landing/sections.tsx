@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn, formatDate, formatUsd, shortHash } from "@/lib/utils";
 import type { LandingData, LandingPackage, LandingPayout, LandingTestimonial } from "./data";
+import { BrandMark } from "@/components/brand/brand-mark";
 
 // Swiss grid: every section sits on the same 12 columns (4 on phones).
 // Sections are numbered like a manual; each opens on a strong rule.
@@ -651,7 +652,10 @@ export function SiteFooter({ footer }: { footer: LandingData["footer"] }) {
     <footer className="border-ink border-t-2">
       <div className={cn(CONTAINER, GRID, "py-14")}>
         <div className="col-span-4 md:col-span-6">
-          <p className="text-ink text-2xl font-medium tracking-[-0.02em]">Aurex Capitol</p>
+          <p className="text-ink flex items-center gap-3 text-2xl font-medium tracking-[-0.02em]">
+            <BrandMark className="size-8 shrink-0" />
+            Aurex Capitol
+          </p>
           <p className="text-ink-3 mt-2 text-sm">
             {footer.entity ?? "[Registered operating entity]"} ·{" "}
             {footer.jurisdiction ?? "[Jurisdiction]"}

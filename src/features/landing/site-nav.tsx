@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { BrandMark } from "@/components/brand/brand-mark";
 
 export const SECTIONS = [
   { id: "strategy", label: "Strategy" },
@@ -44,8 +45,9 @@ export function SiteNav() {
       >
         <Link
           href="/"
-          className="text-ink col-span-6 text-lg font-medium tracking-[-0.02em] md:col-span-3"
+          className="text-ink col-span-6 flex items-center gap-2.5 text-lg font-medium tracking-[-0.02em] md:col-span-3"
         >
+          <BrandMark className="size-5 shrink-0" />
           Aurex Capitol
         </Link>
 
@@ -95,7 +97,10 @@ export function SiteNav() {
         onClick={(e) => e.target === e.currentTarget && close()}
       >
         <div className="border-rule flex h-16 items-center justify-between border-b px-6">
-          <span className="text-ink text-lg font-medium tracking-[-0.02em]">Aurex Capitol</span>
+          <span className="text-ink flex items-center gap-2.5 text-lg font-medium tracking-[-0.02em]">
+            <BrandMark className="size-5 shrink-0" />
+            Aurex Capitol
+          </span>
           <button
             type="button"
             onClick={close}
