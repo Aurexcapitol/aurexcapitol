@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import { CheckCircle2, Plus, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { Field, Input, Textarea } from "@/components/ui/field";
@@ -12,6 +13,12 @@ import { Spinner, useAdminAction } from "./controls";
 import type { AdminTier, Visibility } from "./packages-data";
 
 const COINS = ["USDT", "USDC", "BTC", "ETH"] as const;
+
+const CREATED_NOTE: Record<Visibility, string> = {
+  PUBLIC: "Investors can see it and deposit now.",
+  SOLD_OUT: "It is listed as sold out, with a waitlist only.",
+  HIDDEN_INVITE: "It is invite-only: grant access per investor from their Users page.",
+};
 type Coin = (typeof COINS)[number];
 
 const VISIBILITY: { value: Visibility; label: string; note: string }[] = [
@@ -205,6 +212,13 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
   const [d, setD] = useState<Draft>(() => toDraft(tier, nextSort));
   const [touched, setTouched] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Set after a new tier is created: drives the confirmation pop-up while the
+  // form underneath is already blank for the next tier.
+  const [created, setCreated] = useState<{
+    id: string;
+    name: string;
+    visibility: Visibility;
+  } | null>(null);
   const { pending, run } = useAdminAction();
   const errors = check(d);
   const err = (k: keyof Draft) => (touched ? errors[k] : undefined);
@@ -221,14 +235,24 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
   function save() {
     setTouched(true);
     if (Object.keys(errors).length) return;
-    run(() =>
-      saveTier(tier?.id ?? null, {
-        ...d,
-        perks: d.perks.map((p) => p.trim()).filter(Boolean),
-      }).then((r) => {
-        if (r.ok && !tier && r.id) router.push(`/admin/packages/${r.id}`);
-        return r;
-      }),
+    run(
+      () =>
+        saveTier(tier?.id ?? null, {
+          ...d,
+          perks: d.perks.map((p) => p.trim()).filter(Boolean),
+        }).then((r) => {
+          if (r.ok && !tier && r.id) {
+            setCreated({ id: r.id, name: d.name.trim(), visibility: d.visibility });
+            const sort = Number(d.sortOrder);
+            setD(toDraft(null, Number.isFinite(sort) ? sort + 10 : nextSort));
+            setTouched(false);
+            window.scrollTo({ top: 0 });
+          }
+          return r;
+        }),
+      undefined,
+      undefined,
+      { quietSuccess: !tier },
     );
   }
 
@@ -585,6 +609,35 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
             {tier.stats.invited
               ? `${tier.stats.invited} invite grant${tier.stats.invited === 1 ? "" : "s"} will be removed too.`
               : "No investor holds an invite to it."}
+          </p>
+        </Modal>
+      ) : null}
+
+      {created ? (
+        <Modal
+          open
+          onClose={() => setCreated(null)}
+          title="Tier created"
+          description={`${created.name} was saved. ${CREATED_NOTE[created.visibility]}`}
+          footer={
+            <>
+              <Link href={`/admin/packages/${created.id}`} className="l-btn l-btn--secondary">
+                View {created.name}
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCreated(null)}
+                className="l-btn l-btn--primary"
+              >
+                <Plus aria-hidden className="size-4" />
+                Create another
+              </button>
+            </>
+          }
+        >
+          <p className="text-ink-2 flex items-start gap-3 text-sm leading-relaxed">
+            <CheckCircle2 aria-hidden className="text-signal mt-0.5 size-5 shrink-0" />
+            The form has been cleared, so you can set up the next tier straight away.
           </p>
         </Modal>
       ) : null}

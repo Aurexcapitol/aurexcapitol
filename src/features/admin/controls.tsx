@@ -10,11 +10,17 @@ import { runProfitsFor, setMultiplier, setProfitsPaused, type AdminResult } from
 export function useAdminAction() {
   const toast = useToast();
   const [pending, start] = useTransition();
-  function run(fn: () => Promise<AdminResult>, onOk?: () => void, onFail?: () => void) {
+  function run(
+    fn: () => Promise<AdminResult>,
+    onOk?: () => void,
+    onFail?: () => void,
+    /** Skip the success toast when the caller shows its own confirmation. */
+    opts?: { quietSuccess?: boolean },
+  ) {
     start(async () => {
       const r = await fn();
       if (r.ok) {
-        toast.success(r.message);
+        if (!opts?.quietSuccess) toast.success(r.message);
         onOk?.();
       } else {
         toast.error(r.message);
