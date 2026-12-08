@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { listTiers } from "@/features/admin/packages-data";
+import { listTiers, toTierRefs } from "@/features/admin/packages-data";
 import { TierForm } from "@/features/admin/tier-form";
 import { requireAdmin } from "@/features/auth/session";
 import { PageHead } from "@/features/packages/page-head";
@@ -30,7 +30,7 @@ export default async function NewTierPage() {
         }
       />
       <div className="mt-12 md:mt-16">
-        <TierForm tier={null} nextSort={nextSort} />
+        <TierForm tier={null} nextSort={nextSort} others={toTierRefs(tiers)} />
       </div>
     </>
   );

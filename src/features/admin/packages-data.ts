@@ -82,6 +82,19 @@ export function listTiers() {
   return load();
 }
 
+/** The fields the tier form needs about the other tiers (placement, suggestions). */
+export function toTierRefs(tiers: AdminTier[], exceptId?: string) {
+  return tiers
+    .filter((t) => t.id !== exceptId)
+    .map((t) => ({
+      id: t.id,
+      name: t.name,
+      sortOrder: t.sortOrder,
+      minDeposit: t.minDeposit,
+      perks: t.perks,
+    }));
+}
+
 export async function getTier(id: string): Promise<AdminTier | null> {
   return (await load(id))[0] ?? null;
 }

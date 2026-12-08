@@ -4,7 +4,7 @@ import { CheckCircle2, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
-import { Field, Input, Textarea } from "@/components/ui/field";
+import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { Notice } from "@/features/settings/parts";
 import { cn, formatUsd } from "@/lib/utils";
@@ -33,6 +33,52 @@ const VISIBILITY: { value: Visibility; label: string; note: string }[] = [
     label: "Invite only",
     note: "Hidden. Grant access per investor from their Users page.",
   },
+];
+
+/** Another tier, as the form needs it for placement and suggestions. */
+export type TierRef = {
+  id: string;
+  name: string;
+  sortOrder: number;
+  minDeposit: number;
+  perks: string[];
+};
+
+type Pick = { value: string; label: string };
+
+const usdPick = (v: number): Pick => ({
+  value: String(v),
+  label: v.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: v % 1 ? 2 : 0,
+  }),
+});
+
+const NAME_PICKS = ["Starter", "Growth", "Premium", "Elite", "Private Client", "Founders Pool"];
+const BADGE_PICKS = ["Popular", "Best value", "New", "Limited", "Recommended", "VIP"];
+const MIN_PICKS = [100, 250, 500, 1000, 5000, 10000];
+const MAX_PICKS = [1000, 5000, 10000, 25000, 50000, 100000];
+const PCT_PICKS = [5, 8, 10, 12, 15, 20].map((v) => ({ value: String(v), label: `${v}%` }));
+const CYCLE_PICKS = [7, 14, 30, 60, 90].map((v) => ({ value: String(v), label: `${v} days` }));
+const NOTICE_PICKS = [0, 3, 7, 10, 14, 30].map((v) => ({
+  value: String(v),
+  label: v === 0 ? "None" : `${v} days`,
+}));
+/** Perks offered even before any tier uses them; all describe real portal features. */
+const BASE_PERKS = [
+  "Daily accrual dashboard",
+  "Cycle-end profit unlock",
+  "Priority support queue",
+  "Dedicated review",
+];
+
+/** Perks that only make sense when the tier has the matching setting. */
+const PERK_NEEDS: [RegExp, (d: Draft) => boolean][] = [
+  [/\b(btc|eth)\b/i, (d) => d.isVip],
+  [/vip chat/i, (d) => d.vipChat],
+  [/invite/i, (d) => d.visibility === "HIDDEN_INVITE"],
+  [/waitlist/i, (d) => d.visibility === "SOLD_OUT"],
 ];
 
 type Draft = {
@@ -93,6 +139,68 @@ function check(d: Draft) {
   return e;
 }
 
+/** One-tap values under a field. The field stays editable for anything else. */
+function Picks({
+  label,
+  options,
+  value,
+  onPick,
+  toggle,
+  numeric,
+}: {
+  label: string;
+  options: Pick[];
+  value: string;
+  onPick: (v: string) => void;
+  /** Picking the active option again clears the field. */
+  toggle?: boolean;
+  /** Compare as numbers, so "1000" matches "1000.00". */
+  numeric?: boolean;
+}) {
+  if (!options.length) return null;
+  const same = (a: string) =>
+    numeric
+      ? a.trim() !== "" && n(a) === n(value)
+      : a.trim().toLowerCase() === value.trim().toLowerCase();
+  return (
+    <div role="group" aria-label={`Quick picks: ${label}`} className="a-picks">
+      {options.map((o) => {
+        const on = value.trim() === "" ? o.value === "" && numeric !== true : same(o.value);
+        return (
+          <button
+            key={o.label}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onPick(on && toggle ? "" : o.value)}
+            className="a-pick"
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Where a sort number sits among the other tiers: index of the tier it follows, or -1. */
+function placementOf(sort: number, others: TierRef[]) {
+  let after = -1;
+  others.forEach((t, i) => {
+    if (t.sortOrder <= sort) after = i;
+  });
+  return after;
+}
+
+/** A sort number that lands right after others[after] (-1 = first in the list). */
+function sortFor(after: number, others: TierRef[]) {
+  if (!others.length) return 10;
+  if (after < 0) return others[0].sortOrder - 10;
+  const cur = others[after].sortOrder;
+  const next = others[after + 1]?.sortOrder;
+  if (next === undefined) return cur + 10;
+  return next - cur >= 2 ? cur + Math.floor((next - cur) / 2) : cur + 1;
+}
+
 function Section({
   index,
   title,
@@ -139,7 +247,7 @@ function Check({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 size-5 shrink-0 accent-[var(--l-ink)]"
+        className="mt-0.5 size-5 shrink-0 accent-[#7c3aed]"
       />
       <span>
         {children}
@@ -161,7 +269,7 @@ function Preview({ d }: { d: Draft }) {
       ? `${formatUsd(min)}+`
       : `${formatUsd(min)} – ${formatUsd(max)}`;
   return (
-    <div className="border-rule border p-5">
+    <div className="a-glass rounded-3xl p-5">
       <p className="text-ink-3 t-index flex justify-between gap-3">
         <span>{d.badge.trim() || (d.isVip ? "VIP" : "Tier")}</span>
         <span>{VISIBILITY.find((v) => v.value === d.visibility)?.label}</span>
@@ -196,7 +304,10 @@ function Preview({ d }: { d: Draft }) {
         <ul className="text-ink-2 mt-4 flex flex-col gap-1.5 text-sm">
           {perks.map((p, i) => (
             <li key={i} className="flex gap-2">
-              <span aria-hidden className="bg-ink mt-2 size-1 shrink-0" />
+              <span
+                aria-hidden
+                className="mt-2 size-1.5 shrink-0 rounded-full bg-(image:--a-grad)"
+              />
               {p}
             </li>
           ))}
@@ -206,12 +317,23 @@ function Preview({ d }: { d: Draft }) {
   );
 }
 
-export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; nextSort?: number }) {
+export function TierForm({
+  tier,
+  nextSort = 10,
+  others: othersIn = [],
+}: {
+  tier: AdminTier | null;
+  nextSort?: number;
+  /** The other tiers, for placement and suggestions. */
+  others?: TierRef[];
+}) {
+  const others = [...othersIn].sort((a, b) => a.sortOrder - b.sortOrder);
   const router = useRouter();
   const base = useId();
   const [d, setD] = useState<Draft>(() => toDraft(tier, nextSort));
   const [touched, setTouched] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [customSort, setCustomSort] = useState(false);
   // Set after a new tier is created: drives the confirmation pop-up while the
   // form underneath is already blank for the next tier.
   const [created, setCreated] = useState<{
@@ -243,10 +365,18 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
         }).then((r) => {
           if (r.ok && !tier && r.id) {
             setCreated({ id: r.id, name: d.name.trim(), visibility: d.visibility });
+            // The next tier defaults to the end of the list (after the one just made).
             const sort = Number(d.sortOrder);
-            setD(toDraft(null, Number.isFinite(sort) ? sort + 10 : nextSort));
+            const last = Math.max(
+              Number.isFinite(sort) ? sort : 0,
+              ...others.map((t) => t.sortOrder),
+            );
+            setD(toDraft(null, last + 10));
+            setCustomSort(false);
             setTouched(false);
             window.scrollTo({ top: 0 });
+            // Pull the new tier into the position list for the next one.
+            router.refresh();
           }
           return r;
         }),
@@ -257,6 +387,54 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
   }
 
   const id = (k: string) => `${base}-${k}`;
+
+  // Placement in the list, derived from the sort number.
+  const sortNum = n(d.sortOrder);
+  const after = Number.isInteger(sortNum) ? placementOf(sortNum, others) : others.length - 1;
+  const prevTier = after >= 0 ? others[after] : null;
+  const nextTier = others[after + 1] ?? null;
+
+  const takenNames = new Set(others.map((t) => t.name.trim().toLowerCase()));
+  const namePicks = NAME_PICKS.filter((x) => !takenNames.has(x.toLowerCase())).map((x) => ({
+    value: x,
+    label: x,
+  }));
+
+  const minNum = n(d.minDeposit);
+  const maxPicks: Pick[] = [
+    { value: "", label: "No limit" },
+    ...(nextTier && nextTier.minDeposit > (minNum || 0)
+      ? [
+          {
+            value: String(Math.round((nextTier.minDeposit - 0.01) * 100) / 100),
+            label: `Just below ${nextTier.name}`,
+          },
+        ]
+      : []),
+    ...MAX_PICKS.filter((v) => !(minNum > 0) || v >= minNum).map(usdPick),
+  ];
+
+  const chosen = new Set(d.perks.map((p) => p.trim().toLowerCase()).filter(Boolean));
+  const perkPicks = [
+    ...(prevTier ? [`Everything in ${prevTier.name}`] : []),
+    ...BASE_PERKS,
+    ...others.flatMap((t) => t.perks),
+    ...(d.isVip ? ["BTC / ETH deposits"] : []),
+    ...(d.vipChat ? ["Urgent VIP chat"] : []),
+  ]
+    .filter((p) => !/^everything in /i.test(p) || p === `Everything in ${prevTier?.name}`)
+    .filter((p, i, all) => all.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === i)
+    .filter((p) => !chosen.has(p.toLowerCase()))
+    .filter((p) => PERK_NEEDS.every(([re, ok]) => !re.test(p) || ok(d)))
+    .slice(0, 10);
+
+  function addPerk(p: string) {
+    setD((x) => {
+      const empty = x.perks.findIndex((q) => !q.trim());
+      if (empty >= 0) return { ...x, perks: x.perks.map((q, j) => (j === empty ? p : q)) };
+      return x.perks.length < 8 ? { ...x, perks: [...x.perks, p] } : x;
+    });
+  }
 
   return (
     <div className="grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-6">
@@ -277,6 +455,14 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
               onChange={(e) => set("name", e.target.value)}
               aria-invalid={!!err("name")}
             />
+            {!tier ? (
+              <Picks
+                label="Name"
+                options={namePicks}
+                value={d.name}
+                onPick={(v) => set("name", v)}
+              />
+            ) : null}
           </Field>
           <Field id={id("badge")} label="Badge" hint="Optional, e.g. Popular. Up to 30 characters.">
             <Input
@@ -285,20 +471,53 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
               maxLength={30}
               onChange={(e) => set("badge", e.target.value)}
             />
+            <Picks
+              label="Badge"
+              options={BADGE_PICKS.map((x) => ({ value: x, label: x }))}
+              value={d.badge}
+              onPick={(v) => set("badge", v)}
+              toggle
+            />
           </Field>
           <Field
-            id={id("sort")}
-            label="Position"
-            hint="Lower numbers are listed first."
+            id={id("place")}
+            label="Position in the list"
+            hint={
+              customSort
+                ? "Lower numbers are listed first."
+                : `Listed ${after + 2} of ${others.length + 1} · position number ${d.sortOrder || "—"}`
+            }
             error={err("sortOrder")}
           >
-            <Input
-              id={id("sort")}
-              inputMode="numeric"
-              value={d.sortOrder}
-              onChange={(e) => set("sortOrder", e.target.value)}
-              aria-invalid={!!err("sortOrder")}
-            />
+            {customSort ? (
+              <Input
+                id={id("place")}
+                inputMode="numeric"
+                value={d.sortOrder}
+                onChange={(e) => set("sortOrder", e.target.value)}
+                aria-invalid={!!err("sortOrder")}
+              />
+            ) : (
+              <Select
+                id={id("place")}
+                value={String(after)}
+                onChange={(e) => set("sortOrder", String(sortFor(Number(e.target.value), others)))}
+              >
+                <option value="-1">First in the list</option>
+                {others.map((t, i) => (
+                  <option key={t.id} value={String(i)}>
+                    {i === others.length - 1 ? `Last, after ${t.name}` : `After ${t.name}`}
+                  </option>
+                ))}
+              </Select>
+            )}
+            <button
+              type="button"
+              onClick={() => setCustomSort((v) => !v)}
+              className="a-link self-start text-xs"
+            >
+              {customSort ? "Choose from the list instead" : "Set the number yourself"}
+            </button>
           </Field>
           <Field
             id={id("desc")}
@@ -326,6 +545,13 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
               onChange={(e) => set("minDeposit", e.target.value)}
               aria-invalid={!!err("minDeposit")}
             />
+            <Picks
+              label="Minimum deposit"
+              options={MIN_PICKS.map(usdPick)}
+              value={d.minDeposit}
+              onPick={(v) => set("minDeposit", v)}
+              numeric
+            />
           </Field>
           <Field
             id={id("max")}
@@ -339,6 +565,13 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
               value={d.maxDeposit}
               onChange={(e) => set("maxDeposit", e.target.value)}
               aria-invalid={!!err("maxDeposit")}
+            />
+            <Picks
+              label="Maximum deposit"
+              options={maxPicks}
+              value={d.maxDeposit}
+              onPick={(v) => set("maxDeposit", v)}
+              numeric={d.maxDeposit.trim() !== ""}
             />
           </Field>
           <Field
@@ -354,6 +587,13 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
               onChange={(e) => set("targetPct", e.target.value)}
               aria-invalid={!!err("targetPct")}
             />
+            <Picks
+              label="Target return"
+              options={PCT_PICKS}
+              value={d.targetPct}
+              onPick={(v) => set("targetPct", v)}
+              numeric
+            />
           </Field>
           <Field id={id("cycle")} label="Cycle length (days)" error={err("cycleDays")}>
             <Input
@@ -362,6 +602,13 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
               value={d.cycleDays}
               onChange={(e) => set("cycleDays", e.target.value)}
               aria-invalid={!!err("cycleDays")}
+            />
+            <Picks
+              label="Cycle length"
+              options={CYCLE_PICKS}
+              value={d.cycleDays}
+              onPick={(v) => set("cycleDays", v)}
+              numeric
             />
           </Field>
           <Field
@@ -376,6 +623,13 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
               value={d.exitNoticeDays}
               onChange={(e) => set("exitNoticeDays", e.target.value)}
               aria-invalid={!!err("exitNoticeDays")}
+            />
+            <Picks
+              label="Exit notice"
+              options={NOTICE_PICKS}
+              value={d.exitNoticeDays}
+              onPick={(v) => set("exitNoticeDays", v)}
+              numeric
             />
           </Field>
         </Section>
@@ -464,13 +718,26 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
                   onClick={() =>
                     set("perks", d.perks.length > 1 ? d.perks.filter((_, j) => j !== i) : [""])
                   }
-                  className="border-rule text-ink-2 hover:text-ink hover:border-rule-strong flex size-11 shrink-0 items-center justify-center border"
+                  className="text-ink-2 hover:text-ink flex size-11 shrink-0 items-center justify-center rounded-xl border border-(--a-tint-border) hover:border-[#7c3aed]"
                 >
                   <X aria-hidden className="size-4" />
                 </button>
               </li>
             ))}
           </ul>
+          {perkPicks.length && d.perks.filter((p) => p.trim()).length < 8 ? (
+            <div className="sm:col-span-2">
+              <p className="text-ink-3 text-xs">Tap to add</p>
+              <div role="group" aria-label="Suggested perks" className="a-picks">
+                {perkPicks.map((p) => (
+                  <button key={p} type="button" onClick={() => addPerk(p)} className="a-pick">
+                    <Plus aria-hidden className="size-3.5" />
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           {d.perks.length < 8 ? (
             <button
               type="button"
@@ -495,8 +762,10 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
               <label
                 key={v.value}
                 className={cn(
-                  "flex cursor-pointer items-start gap-3 border px-4 py-3 text-sm",
-                  d.visibility === v.value ? "border-ink" : "border-rule hover:border-rule-strong",
+                  "flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-sm transition-colors duration-150",
+                  d.visibility === v.value
+                    ? "border-[#7c3aed] bg-(image:--a-grad-soft)"
+                    : "border-(--a-tint-border) bg-(--a-glass) hover:border-[#7c3aed]/50",
                 )}
               >
                 <input
@@ -505,7 +774,7 @@ export function TierForm({ tier, nextSort = 10 }: { tier: AdminTier | null; next
                   value={v.value}
                   checked={d.visibility === v.value}
                   onChange={() => set("visibility", v.value)}
-                  className="mt-0.5 size-4 shrink-0 accent-[var(--l-ink)]"
+                  className="mt-0.5 size-4 shrink-0 accent-[#7c3aed]"
                 />
                 <span>
                   <span className="text-ink font-medium">{v.label}</span>

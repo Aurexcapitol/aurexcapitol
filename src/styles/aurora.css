@@ -1232,3 +1232,63 @@ html:has(.aurora) body {
 .aurora-portal .border-ink:not(.border-t-2) {
   border-color: var(--l-rule-strong);
 }
+
+/* Quick-pick chips under form fields (tier form). */
+.a-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.125rem;
+}
+
+.a-pick {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--a-tint-border);
+  border-radius: 999px;
+  background: var(--a-glass);
+  padding: 0 0.8rem;
+  color: var(--l-ink-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.a-pick:active {
+  transform: scale(0.96);
+}
+
+@media (pointer: coarse) {
+  .a-pick {
+    min-height: 2.5rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .a-pick:hover {
+    border-color: rgb(124 58 237 / 0.5);
+    color: var(--l-ink);
+  }
+}
+
+.a-pick[aria-pressed="true"] {
+  border-color: rgb(124 58 237 / 0.55);
+  background: var(--a-grad-soft);
+  color: var(--a-accent);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a-pick:active {
+    transform: none;
+  }
+}

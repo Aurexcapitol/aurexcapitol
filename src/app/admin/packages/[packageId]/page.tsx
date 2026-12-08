@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLockedTerms, getTier } from "@/features/admin/packages-data";
+import { getLockedTerms, getTier, listTiers, toTierRefs } from "@/features/admin/packages-data";
 import { TierForm } from "@/features/admin/tier-form";
 import { requireAdmin } from "@/features/auth/session";
 import { PageHead } from "@/features/packages/page-head";
@@ -17,7 +17,11 @@ export default async function EditTierPage({ params }: PageProps<"/admin/package
   const { packageId } = await params;
   await requireAdmin(`/admin/packages/${packageId}`);
   if (!UUID.test(packageId)) notFound();
-  const [tier, locked] = await Promise.all([getTier(packageId), getLockedTerms(packageId)]);
+  const [tier, locked, all] = await Promise.all([
+    getTier(packageId),
+    getLockedTerms(packageId),
+    listTiers(),
+  ]);
   if (!tier) notFound();
   const s = tier.stats;
 
@@ -66,7 +70,7 @@ export default async function EditTierPage({ params }: PageProps<"/admin/package
       ) : null}
 
       <div className="mt-12 md:mt-16">
-        <TierForm key={tier.updatedAt} tier={tier} />
+        <TierForm key={tier.updatedAt} tier={tier} others={toTierRefs(all, tier.id)} />
       </div>
     </>
   );
