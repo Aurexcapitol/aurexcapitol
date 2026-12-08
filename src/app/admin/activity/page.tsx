@@ -78,10 +78,10 @@ function Chip({
       href={to}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-9 items-center border px-3 text-sm whitespace-nowrap",
+        "flex min-h-9 items-center rounded-full border px-3.5 text-sm whitespace-nowrap",
         active
-          ? "border-ink bg-ink text-paper"
-          : "border-rule text-ink-2 hover:text-ink hover:border-rule-strong",
+          ? "border-transparent bg-(image:--a-grad) font-medium text-white shadow-[0_4px_14px_rgb(124_58_237/0.28)]"
+          : "text-ink-2 hover:text-ink border-(--a-tint-border) bg-(--a-glass) hover:border-[#7c3aed]",
       )}
     >
       {children}

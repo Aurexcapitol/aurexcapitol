@@ -84,7 +84,7 @@ body {
 
 /* Room for the fixed mobile bottom nav plus the iOS home indicator. */
 .pb-bottom-nav {
-  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
 }
 
 :focus-visible {

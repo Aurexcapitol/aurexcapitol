@@ -35,12 +35,12 @@ export function OverviewHeader({
 }) {
   const live = investment && investment.status !== "CLOSED";
   return (
-    <header className="grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-6">
-      <p className="text-ink-3 t-index col-span-4 md:col-span-3 md:pt-3">
-        <span className="text-ink">01</span>
-        <span className="ml-3">Overview</span>
+    <header>
+      <p className="a-chip">
+        <span className="opacity-60">01</span>
+        Overview
       </p>
-      <div className="col-span-4 mt-4 md:col-span-9 md:mt-0">
+      <div className="mt-4">
         <h1 className="t-section">{`Welcome${returning ? " back" : ""}${firstName ? `, ${firstName}` : ""}.`}</h1>
         <p className="text-ink-2 mt-3 max-w-[56ch] text-base leading-relaxed">
           {live
@@ -80,22 +80,14 @@ export function KpiRow({ investment }: { investment: OverviewInvestment | null }
   ];
 
   return (
-    <dl className="border-ink mt-12 grid grid-cols-2 border-t-2 md:mt-16 md:grid-cols-4">
+    <dl className="mt-10 grid grid-cols-2 gap-3 md:mt-12 md:grid-cols-4">
       {kpis.map((k, n) => (
-        <div
-          key={k.label}
-          className={cn(
-            "border-rule border-b py-5 md:border-b-0 md:pt-5 md:pb-0",
-            n % 2 === 1 && "border-l pl-4",
-            "md:px-6 md:first:pl-0",
-            n > 0 && "md:border-l",
-          )}
-        >
+        <div key={k.label} className="a-glass a-kpi" data-lead={n === 0 || undefined}>
           <dt className="text-ink-3 text-xs">{k.label}</dt>
           <dd className="mt-3">
             <span
               className={cn(
-                "block text-[1.625rem] leading-none font-medium tracking-[-0.035em] md:text-[2.25rem]",
+                "block text-[1.625rem] leading-none font-semibold tracking-[-0.035em] md:text-[2.25rem]",
                 empty ? "text-ink-3" : k.live && k.value > 0 ? "text-signal" : "text-ink",
               )}
             >

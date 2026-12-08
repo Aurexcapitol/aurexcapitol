@@ -77,7 +77,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
               type="search"
               defaultValue={q}
               placeholder="Email, name or referral code"
-              className="border-rule bg-paper text-ink placeholder:text-ink-3 focus:border-ink h-11 w-full border pr-3 pl-9 text-sm outline-none"
+              className="text-ink placeholder:text-ink-3 h-11 w-full rounded-full border border-(--a-tint-border) bg-(--a-glass-strong) pr-4 pl-10 text-sm outline-none focus:border-[#7c3aed] focus:shadow-[0_0_0_3px_rgb(124_58_237/0.18)]"
             />
           </div>
           <button type="submit" className="l-btn l-btn--primary">
@@ -93,10 +93,10 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
                   href={href(q, f)}
                   aria-current={f === filter ? "page" : undefined}
                   className={cn(
-                    "flex min-h-9 items-center border px-3 text-sm",
+                    "flex min-h-9 items-center rounded-full border px-3.5 text-sm",
                     f === filter
-                      ? "border-ink bg-ink text-paper"
-                      : "border-rule text-ink-2 hover:text-ink hover:border-rule-strong",
+                      ? "border-transparent bg-(image:--a-grad) font-medium text-white shadow-[0_4px_14px_rgb(124_58_237/0.28)]"
+                      : "text-ink-2 hover:text-ink border-(--a-tint-border) bg-(--a-glass) hover:border-[#7c3aed]",
                   )}
                 >
                   {FILTER_LABEL[f]}

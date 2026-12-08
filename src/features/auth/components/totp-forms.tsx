@@ -89,7 +89,7 @@ export function TotpEnrollForm({ next }: { next?: string }) {
         />
       </div>
 
-      <div className="border-rule bg-paper flex items-center gap-2 border px-3 py-2">
+      <div className="flex items-center gap-2 rounded-xl border border-(--a-tint-border) bg-(--a-tint) px-3 py-2">
         <code className="text-ink flex-1 font-mono text-xs break-all">{enrollment.secret}</code>
         <Button
           variant="ghost"

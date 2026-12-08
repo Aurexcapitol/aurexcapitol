@@ -17,8 +17,8 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
           minHeight: "100vh",
           display: "grid",
           placeItems: "center",
-          background: "#090D16",
-          color: "#F5F7FA",
+          background: "#0A0913",
+          color: "#F6F5FB",
           font: "16px/1.5 system-ui, sans-serif",
           padding: 24,
         }}
@@ -28,7 +28,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
           <h1 style={{ fontSize: "2rem", margin: "0 0 .5rem", letterSpacing: "-0.02em" }}>
             Something went wrong.
           </h1>
-          <p style={{ color: "#9AA4B2", margin: "0 0 1.5rem" }}>
+          <p style={{ color: "#B7B3C9", margin: "0 0 1.5rem" }}>
             Nothing was changed on your account. Try again in a moment.
           </p>
           <button
@@ -38,10 +38,11 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
               minHeight: 44,
               padding: "0 1.25rem",
               border: 0,
-              background: "#F5F7FA",
-              color: "#090D16",
+              borderRadius: 999,
+              background: "linear-gradient(135deg,#4169e1 0%,#7c3aed 55%,#c026d3 100%)",
+              color: "#fff",
               font: "inherit",
-              fontWeight: 500,
+              fontWeight: 600,
               cursor: "pointer",
             }}
           >

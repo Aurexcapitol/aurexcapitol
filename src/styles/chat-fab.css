@@ -28,7 +28,7 @@
 
   /* Portal phones: sit above the fixed bottom nav */
   .chat-fab[data-placement="portal"] {
-    bottom: calc(5rem + env(safe-area-inset-bottom));
+    bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 
   @media (min-width: 768px) {

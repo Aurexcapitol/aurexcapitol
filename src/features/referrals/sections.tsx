@@ -69,20 +69,14 @@ export function ReferralFigures({ data }: { data: ReferralData }) {
   const empty = data.referees.length === 0 && data.pending === 0 && data.lifetime === 0;
 
   return (
-    <dl className="border-ink mt-12 grid grid-cols-1 border-t-2 sm:grid-cols-3 md:mt-16">
+    <dl className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3 md:mt-12">
       {figures.map((f, n) => (
-        <div
-          key={f.label}
-          className={cn(
-            "border-rule border-b py-5 sm:border-b-0 sm:pb-0",
-            n > 0 && "sm:border-l sm:pl-6",
-          )}
-        >
+        <div key={f.label} className="a-glass a-kpi" data-lead={n === 0 || undefined}>
           <dt className="text-ink-3 text-xs">{f.label}</dt>
           <dd className="mt-3">
             <span
               className={cn(
-                "block leading-none font-medium tracking-[-0.035em]",
+                "block leading-none font-semibold tracking-[-0.035em]",
                 f.lead ? "text-[2.5rem] md:text-[3.25rem]" : "text-[1.75rem] md:text-[2.25rem]",
                 empty ? "text-ink-3" : "text-ink",
               )}

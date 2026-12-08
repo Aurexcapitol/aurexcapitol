@@ -43,7 +43,7 @@ export function WithdrawPanel({
               aria-hidden
               className={cn(
                 "mt-0.5 flex size-4 shrink-0 items-center justify-center border",
-                c.ok ? "border-signal-mark bg-signal-mark text-paper" : "border-rule-strong",
+                c.ok ? "border-signal-mark bg-signal-mark text-white" : "border-rule-strong",
               )}
             >
               {c.ok ? (
@@ -108,7 +108,7 @@ export function WithdrawPanel({
               type="button"
               disabled={!eligible || withdrawable <= 0}
               onClick={() => setAmount(withdrawable.toFixed(2))}
-              className="border-rule-strong text-ink hover:bg-ink hover:text-paper -ml-px min-h-11 shrink-0 border px-4 text-sm font-medium transition-colors duration-150 disabled:opacity-50"
+              className="text-ink ml-2 min-h-11 shrink-0 rounded-full border border-(--a-tint-border) bg-(--a-tint) px-4 text-sm font-semibold transition-colors duration-150 hover:border-[#7c3aed] hover:text-(--a-accent) disabled:opacity-50"
             >
               Max
             </button>

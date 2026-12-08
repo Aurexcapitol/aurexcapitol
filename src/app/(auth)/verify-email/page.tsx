@@ -48,9 +48,11 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/veri
           "Select “Confirm email”. The link works once and expires after 24 hours.",
           "You land in your dashboard, signed in.",
         ].map((step, i) => (
-          <li key={step} className="border-rule flex gap-4 border-b py-3 first:pt-0">
-            <span className="text-ink-3 t-index w-5 pt-1">{String(i + 1).padStart(2, "0")}</span>
-            <span className="text-ink">{step}</span>
+          <li key={step} className="flex items-start gap-3 py-2">
+            <span className="a-display flex size-7 shrink-0 items-center justify-center rounded-full bg-(image:--a-grad-soft) text-xs font-bold text-(--a-accent)">
+              {i + 1}
+            </span>
+            <span className="text-ink pt-1">{step}</span>
           </li>
         ))}
       </ol>

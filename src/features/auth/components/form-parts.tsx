@@ -22,16 +22,16 @@ export function AuthCard({
 }) {
   return (
     <div>
-      {eyebrow ? <p className="text-ink-3 t-index mb-5">{eyebrow}</p> : null}
-      <h1 className="text-[2.25rem] leading-[1.05] font-medium tracking-[-0.035em] text-balance md:text-[2.75rem]">
+      {eyebrow ? <p className="a-chip mb-5">{eyebrow}</p> : null}
+      <h1 className="a-display text-[2rem] leading-[1.08] font-bold tracking-[-0.03em] text-balance md:text-[2.375rem]">
         {title}
       </h1>
       {description ? (
-        <p className="text-ink-2 mt-4 max-w-[48ch] text-base leading-relaxed">{description}</p>
+        <p className="text-ink-2 mt-3 max-w-[48ch] text-base leading-relaxed">{description}</p>
       ) : null}
-      <div className="border-ink mt-8 border-t-2 pt-6">{children}</div>
+      <div className="mt-7">{children}</div>
       {footer ? (
-        <div className="border-rule text-ink-2 mt-8 border-t pt-5 text-sm">{footer}</div>
+        <div className="text-ink-2 mt-7 border-t border-(--a-hairline) pt-5 text-sm">{footer}</div>
       ) : null}
     </div>
   );
@@ -75,8 +75,10 @@ export function FormMessage({ message, ok }: { message?: ReactNode; ok?: boolean
     <div
       role={ok ? "status" : "alert"}
       className={cn(
-        "border-rule text-ink border border-l-2 px-4 py-3 text-sm leading-relaxed",
-        ok ? "border-l-signal-mark" : "border-l-critical",
+        "text-ink rounded-2xl border px-4 py-3 text-sm leading-relaxed",
+        ok
+          ? "border-[color-mix(in_srgb,var(--l-signal-mark)_35%,transparent)] bg-[color-mix(in_srgb,var(--l-signal-mark)_8%,transparent)]"
+          : "border-[color-mix(in_srgb,var(--l-critical)_35%,transparent)] bg-[color-mix(in_srgb,var(--l-critical)_8%,transparent)]",
       )}
     >
       {message}
@@ -85,7 +87,7 @@ export function FormMessage({ message, ok }: { message?: ReactNode; ok?: boolean
 }
 
 /** Inline link styled for auth footers and notices. */
-export const authLink = "text-ink font-medium underline decoration-1 underline-offset-4";
+export const authLink = "a-link font-semibold";
 
 const RULES: [string, (v: string) => boolean][] = [
   ["10+ characters", (v) => v.length >= 10],
@@ -108,7 +110,7 @@ export function PasswordChecklist({ value, id }: { value: string; id: string }) 
             <span
               aria-hidden
               className={cn(
-                "flex size-3.5 shrink-0 items-center justify-center border",
+                "flex size-3.5 shrink-0 items-center justify-center rounded-full border",
                 met ? "border-signal-mark bg-signal-mark text-paper" : "border-rule-strong",
               )}
             >

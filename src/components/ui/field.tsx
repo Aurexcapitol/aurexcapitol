@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full min-h-11 border border-rule-strong bg-paper px-3 text-sm text-ink placeholder:text-ink-3 transition-colors focus:border-ink focus:shadow-[inset_0_0_0_1px_var(--l-ink)] focus:outline-none aria-[invalid=true]:border-critical disabled:opacity-50";
+  "w-full min-h-11 rounded-xl border border-[color:var(--a-tint-border,var(--l-rule-strong))] bg-[color:var(--a-glass-strong,var(--l-paper))] px-3.5 text-sm text-ink placeholder:text-ink-3 transition-[border-color,box-shadow] focus:border-[#7c3aed] focus:shadow-[0_0_0_3px_rgb(124_58_237/0.18)] focus:outline-none aria-[invalid=true]:border-critical disabled:opacity-50";
 
 export function Label({ className, ...props }: ComponentProps<"label">) {
   return <label className={cn("text-ink text-sm font-medium", className)} {...props} />;

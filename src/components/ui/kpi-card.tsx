@@ -18,7 +18,7 @@ export function KpiCard({
   tone?: KpiTone;
 }) {
   return (
-    <div className="border-rule bg-paper border p-4 md:p-5">
+    <div className="a-glass a-kpi">
       <div className="flex items-center justify-between gap-2">
         <p className="text-ink-2 text-xs font-medium tracking-wide uppercase">{label}</p>
         {Icon ? (
@@ -33,7 +33,7 @@ export function KpiCard({
         ) : null}
       </div>
       <p
-        className={cn("num mt-2 text-2xl font-semibold tracking-tight", {
+        className={cn("a-display num mt-2 text-2xl font-bold tracking-tight", {
           "text-ink": tone === "default",
           "text-signal": tone === "success",
           "text-caution": tone === "warning",

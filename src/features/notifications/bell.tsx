@@ -140,7 +140,7 @@ export function NotificationBell({
         {unread > 0 ? (
           <span
             aria-hidden
-            className="bg-signal-mark absolute top-2 right-1.5 flex h-4 min-w-4 items-center justify-center px-1 text-[10px] leading-none font-semibold text-white"
+            className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-(image:--a-grad) px-1 text-[10px] leading-none font-semibold text-white shadow-[0_2px_6px_rgb(124_58_237/0.4)]"
           >
             {unread > 9 ? "9+" : unread}
           </span>
@@ -152,10 +152,10 @@ export function NotificationBell({
           id={panelId}
           role="region"
           aria-label="Notifications"
-          className="border-ink bg-paper fixed inset-x-2 top-14 z-50 max-h-[70vh] overflow-y-auto border border-t-2 shadow-[0_12px_40px_rgb(0_0_0/0.25)] md:absolute md:inset-x-auto md:top-[calc(100%+8px)] md:right-0 md:w-[380px]"
+          className="fixed inset-x-3 top-[4.75rem] z-50 max-h-[70vh] overflow-y-auto rounded-3xl border border-(--a-glass-border) bg-(--a-glass-strong) shadow-(--a-shadow-lg) backdrop-blur-2xl md:absolute md:inset-x-auto md:top-[calc(100%+12px)] md:right-0 md:w-[380px]"
         >
-          <div className="border-rule bg-paper sticky top-0 flex items-center justify-between gap-4 border-b px-4 py-3">
-            <p className="text-ink text-sm font-medium">Notifications</p>
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-(--a-hairline) bg-(--a-glass-strong) px-5 py-3.5 backdrop-blur-2xl">
+            <p className="a-display text-ink text-base font-bold">Notifications</p>
             {unread > 0 ? (
               <button
                 type="button"

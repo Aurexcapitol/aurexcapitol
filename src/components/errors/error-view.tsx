@@ -43,11 +43,12 @@ export function ErrorView({
       : null;
 
   return (
-    <section role="alert" className="mx-auto w-full max-w-xl py-16 md:py-24">
-      <p className="t-index text-ink-3">Error</p>
-      <h1 className="text-ink mt-4 text-4xl font-medium tracking-tight md:text-5xl">
-        Something went wrong.
-      </h1>
+    <section
+      role="alert"
+      className="a-glass-strong mx-auto my-10 w-full max-w-xl rounded-[28px] p-8 md:my-16 md:p-12"
+    >
+      <p className="a-chip">Error</p>
+      <h1 className="t-section mt-5">Something went wrong.</h1>
       <p className="text-ink-2 mt-4">
         This page couldn&apos;t load. Nothing was changed on your account. Try again, and if it
         keeps happening, contact support{digest ? " with the reference below" : ""}.

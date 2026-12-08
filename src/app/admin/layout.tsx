@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/shell/app-shell";
 import { SignOutButton } from "@/components/shell/sign-out-button";
@@ -6,6 +7,14 @@ import { ToastProvider } from "@/components/ui/toast";
 import { getQueueCounts } from "@/features/admin/activity-data";
 import { requireAdmin } from "@/features/auth/session";
 import { cn } from "@/lib/utils";
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F8F7F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0913" },
+  ],
+};
 
 // ADMIN role + TOTP-verified (aal2) session, checked on every request.
 // The database enforces the same rule through public.is_admin().
@@ -21,7 +30,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           counts.failedRuns ? (
             <div
               role="alert"
-              className="bg-critical-wash border-rule border-b px-4 py-2.5 text-sm md:px-8"
+              className="bg-critical-wash rounded-2xl border border-[color-mix(in_srgb,var(--l-critical)_35%,transparent)] px-4 py-2.5 text-sm backdrop-blur-xl md:px-5"
             >
               <span className="text-critical font-medium">
                 {counts.failedRuns === 1
@@ -40,8 +49,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
             <Link
               href="/admin"
               className={cn(
-                "mr-1 flex min-h-9 items-center gap-2 px-3 text-sm",
-                counts.review ? "bg-ink text-paper" : "text-ink-3",
+                "mr-1 flex min-h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium",
+                counts.review
+                  ? "bg-(image:--a-grad) text-white shadow-[0_4px_14px_rgb(124_58_237/0.3)]"
+                  : "text-ink-3 border border-(--a-hairline)",
               )}
             >
               <span className="tabular-nums">{counts.review}</span>

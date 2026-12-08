@@ -98,21 +98,14 @@ function Balances({ d }: { d: UserDetail }) {
     },
   ];
   return (
-    <dl className="border-ink mt-12 grid grid-cols-1 border-t-2 sm:grid-cols-2 md:mt-16 xl:grid-cols-4">
+    <dl className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mt-12 xl:grid-cols-4">
       {figures.map((f, n) => (
-        <div
-          key={f.label}
-          className={cn(
-            "border-rule border-b py-5 xl:border-b-0 xl:pb-0",
-            n % 2 === 1 && "sm:border-l sm:pl-6",
-            n > 0 && "xl:border-l xl:pl-6",
-          )}
-        >
+        <div key={f.label} className="a-glass a-kpi" data-lead={n === 0 || undefined}>
           <dt className="text-ink-3 text-xs">{f.label}</dt>
           <dd className="mt-3">
             <span
               className={cn(
-                "block text-[1.75rem] leading-none font-medium tracking-[-0.035em] tabular-nums md:text-[2.25rem]",
+                "block text-[1.75rem] leading-none font-semibold tracking-[-0.035em] tabular-nums md:text-[2.25rem]",
                 i ? "text-ink" : "text-ink-3",
               )}
             >

@@ -45,20 +45,14 @@ export default async function WalletPage() {
         lede="Withdraw unlocked profit to your whitelisted wallet, or request a full capital exit. Every movement is recorded in your ledger."
       />
 
-      <dl className="border-ink mt-12 grid grid-cols-1 border-t-2 sm:grid-cols-3 md:mt-16">
+      <dl className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3 md:mt-12">
         {balances.map((b, n) => (
-          <div
-            key={b.label}
-            className={cn(
-              "border-rule border-b py-5 sm:border-b-0 sm:pb-0",
-              n > 0 && "sm:border-l sm:pl-6",
-            )}
-          >
+          <div key={b.label} className="a-glass a-kpi" data-lead={n === 0 || undefined}>
             <dt className="text-ink-3 text-xs">{b.label}</dt>
             <dd className="mt-3">
               <span
                 className={cn(
-                  "block leading-none font-medium tracking-[-0.035em]",
+                  "block leading-none font-semibold tracking-[-0.035em]",
                   b.lead ? "text-[2.5rem] md:text-[3.25rem]" : "text-[1.75rem] md:text-[2.25rem]",
                   !i ? "text-ink-3" : "text-ink",
                 )}

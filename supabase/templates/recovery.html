@@ -1,14 +1,35 @@
 <!doctype html>
-<html>
-  <body style="margin:0;padding:24px;background:#090D16;font-family:Arial,Helvetica,sans-serif;color:#E5E7EB">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background:#111827;border:1px solid #1E293B;border-radius:14px">
-      <tr><td style="padding:32px">
-        <p style="margin:0 0 4px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#10B981">Aurex Capitol</p>
-        <h1 style="margin:0 0 16px;font-size:20px;color:#F8FAFC">Reset your password</h1>
-        <p style="margin:0 0 24px;font-size:14px;line-height:22px;color:#94A3B8">We received a request to reset your password. Use the button below to choose a new one.</p>
-        <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password"
-           style="display:inline-block;background:#10B981;color:#090D16;font-weight:bold;font-size:14px;text-decoration:none;padding:12px 20px;border-radius:8px">Choose a new password</a>
-        <p style="margin:24px 0 0;font-size:12px;line-height:18px;color:#64748B">If you didn't request this, you can ignore this email. The link expires in 1 hour.</p>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+  </head>
+  <body style="margin:0;padding:0;background:#f4f2ee;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#0f0e0d">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0">We received a request to reset your password. Use the button below to choose a new one.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f2ee">
+      <tr><td align="center" style="padding:36px 16px">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px">
+          <tr><td style="padding:0 4px 18px">
+            <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+              <td style="width:30px;height:30px;border-radius:9px;background-color:#6d28d9;background-image:linear-gradient(135deg,#4169e1 0%,#7c3aed 55%,#c026d3 100%);font-size:0;line-height:0">&nbsp;</td>
+              <td style="padding-left:10px;font-size:17px;font-weight:700;letter-spacing:-0.3px;color:#0f0e0d">Aurex Capitol</td>
+            </tr></table>
+          </td></tr>
+          <tr><td style="background:#ffffff;border:1px solid #e8e5df;border-radius:24px;overflow:hidden">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+              <tr><td style="height:4px;background-color:#6d28d9;background-image:linear-gradient(135deg,#4169e1 0%,#7c3aed 55%,#c026d3 100%);font-size:0;line-height:0">&nbsp;</td></tr>
+              <tr><td style="padding:34px 32px 36px">
+          <h1 style="margin:0 0 14px;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-0.4px;color:#0f0e0d">Reset your password</h1>
+          <p style="margin:0 0 24px;font-size:15px;line-height:24px;color:#4a4844">We received a request to reset your password. Use the button below to choose a new one.</p>
+          <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password" style="display:inline-block;background-color:#6d28d9;background-image:linear-gradient(135deg,#4169e1 0%,#7c3aed 55%,#c026d3 100%);color:#ffffff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:700;font-size:14px;line-height:20px;text-decoration:none;padding:13px 26px;border-radius:999px">Choose a new password</a>
+          <p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#6b675f">If you didn't request this, you can ignore this email. The link expires in 1 hour.</p>
+              </td></tr>
+            </table>
+          </td></tr>
+          <tr><td style="padding:20px 8px 0;font-size:12px;line-height:18px;color:#6b675f;text-align:center">Returns are variable and not guaranteed. Capital is at risk.<br>This is a service email about your Aurex Capitol account.</td></tr>
+        </table>
       </td></tr>
     </table>
   </body>

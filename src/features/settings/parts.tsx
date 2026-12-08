@@ -7,10 +7,17 @@ import { cn } from "@/lib/utils";
 export type Tone = "ok" | "wait" | "bad" | "plain";
 
 const TONE: Record<Tone, string> = {
-  ok: "border-l-[var(--l-signal-mark)]",
-  wait: "border-l-[var(--l-caution)]",
-  bad: "border-l-[var(--l-critical)]",
-  plain: "border-l-[var(--l-rule-strong)]",
+  ok: "border-[color-mix(in_srgb,var(--l-signal-mark)_35%,transparent)] bg-[color-mix(in_srgb,var(--l-signal-mark)_8%,var(--a-glass,transparent))]",
+  wait: "border-[color-mix(in_srgb,var(--l-caution)_35%,transparent)] bg-[color-mix(in_srgb,var(--l-caution)_8%,var(--a-glass,transparent))]",
+  bad: "border-[color-mix(in_srgb,var(--l-critical)_35%,transparent)] bg-[color-mix(in_srgb,var(--l-critical)_8%,var(--a-glass,transparent))]",
+  plain: "border-[color:var(--a-hairline,var(--l-rule))] bg-[color:var(--a-glass,transparent)]",
+};
+
+const DOT: Record<Tone, string> = {
+  ok: "bg-signal-mark",
+  wait: "bg-caution",
+  bad: "bg-critical",
+  plain: "bg-rule-strong",
 };
 
 /** Ruled status note with a coloured left edge, as on Overview. */
@@ -28,10 +35,15 @@ export function Notice({
   return (
     <div
       role="status"
-      className={cn("border-rule border border-l-2 px-4 py-3", TONE[tone], className)}
+      className={cn("rounded-2xl border px-4 py-3.5 backdrop-blur-xl", TONE[tone], className)}
     >
-      <p className="text-ink text-sm font-medium">{title}</p>
-      {children ? <div className="text-ink-2 mt-1 text-sm leading-relaxed">{children}</div> : null}
+      <p className="text-ink flex items-center gap-2 text-sm font-semibold">
+        <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOT[tone])} />
+        {title}
+      </p>
+      {children ? (
+        <div className="text-ink-2 mt-1 pl-4 text-sm leading-relaxed">{children}</div>
+      ) : null}
     </div>
   );
 }
@@ -46,7 +58,7 @@ const MARK: Record<Tone, string> = {
 export function StatusMark({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
     <span className="text-ink inline-flex items-center gap-2 text-sm whitespace-nowrap">
-      <span aria-hidden className={cn("size-2 shrink-0", MARK[tone])} />
+      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", MARK[tone])} />
       {children}
     </span>
   );
@@ -110,7 +122,7 @@ export function FilePick({
         onChange={(e) => onChange(e.target.files?.[0] ?? null)}
       />
       {file ? (
-        <div className="border-rule-strong flex min-h-11 items-center justify-between gap-3 border px-3 text-sm">
+        <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[color:var(--a-tint-border,var(--l-rule-strong))] px-3.5 text-sm">
           <span className="text-ink flex min-w-0 items-center gap-2">
             <Paperclip aria-hidden className="text-ink-3 size-4 shrink-0" />
             <span className="truncate">{file.name}</span>
@@ -132,7 +144,7 @@ export function FilePick({
           type="button"
           onClick={() => input.current?.click()}
           className={cn(
-            "text-ink-2 hover:text-ink hover:border-ink flex min-h-11 items-center gap-2 border border-dashed px-3 text-left text-sm transition-colors duration-150",
+            "text-ink-2 hover:text-ink flex min-h-11 items-center gap-2 rounded-xl border border-dashed px-3.5 text-left text-sm transition-colors duration-150 hover:border-[#7c3aed]",
             error ? "border-critical" : "border-rule-strong",
           )}
         >

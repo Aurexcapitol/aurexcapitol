@@ -126,7 +126,8 @@ export function MultiplierControl({ value }: { value: number }) {
         value={draft}
         onChange={(e) => setDraft(Number(e.target.value))}
         aria-describedby="multiplier-hint"
-        className="w-full accent-[var(--l-signal-mark)]"
+        className="a-range"
+        style={{ ["--fill" as string]: `${(draft / 2) * 100}%` }}
       />
       <div className="text-ink-3 flex justify-between text-xs tabular-nums">
         <span>0.00x</span>

@@ -17,8 +17,8 @@ import { getSupportContacts } from "@/features/support/contacts";
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#090D16" },
+    { media: "(prefers-color-scheme: light)", color: "#F8F7F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0913" },
   ],
 };
 

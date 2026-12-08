@@ -785,6 +785,296 @@ html:has(.aurora) body {
     pointer-events: none;
   }
 
+  /* =======================================================================
+     Portal (investor + admin): the shell plus the shared Swiss primitives
+     the pages are built from, restyled in place so no page logic changes.
+     ======================================================================= */
+  .aurora-portal .a-ambient > span {
+    opacity: calc(var(--a-blob) * 0.55);
+  }
+
+  .aurora-portal h1,
+  .aurora-portal h2,
+  .aurora-portal h3 {
+    font-family: var(--font-syne), var(--font-dm-sans), sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  /* Page titles */
+  .aurora .t-section {
+    font-family: var(--font-syne), sans-serif;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  /* Small index labels become violet eyebrow text */
+  .aurora .t-index {
+    color: var(--a-accent);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Section openers: the 2px ink rule becomes a fading gradient line */
+  .aurora-portal .border-t-2.border-ink,
+  .aurora-portal .border-ink.border-t-2 {
+    border-top-color: transparent;
+    border-image: linear-gradient(
+        90deg,
+        #4169e1,
+        #7c3aed 35%,
+        rgb(192 38 211 / 0.45) 70%,
+        transparent
+      )
+      1;
+  }
+
+  /* Hairline tables: soft row highlight */
+  .aurora-portal tbody tr {
+    transition: background-color 150ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .aurora-portal tbody tr:hover {
+      background: var(--a-tint);
+    }
+  }
+
+  /* Square status marks become dots */
+  .aurora-portal span[aria-hidden].size-2,
+  .aurora-portal span[aria-hidden].size-1\.5,
+  .aurora-portal span[aria-hidden].size-2\.5 {
+    border-radius: 999px;
+  }
+
+  /* ---- Shared buttons: pills, the gradient is the primary action -------- */
+  .aurora .l-btn {
+    border-radius: 999px;
+    border-color: var(--a-tint-border);
+  }
+
+  .aurora .l-btn--primary {
+    border-color: transparent;
+    background: var(--a-grad);
+    color: #fff;
+    box-shadow: 0 6px 20px rgb(124 58 237 / 0.28);
+  }
+
+  .aurora .l-btn--secondary {
+    border-color: var(--a-tint-border);
+    background: var(--a-glass);
+    color: var(--l-ink);
+  }
+
+  .aurora .l-btn--quiet {
+    border-color: transparent;
+    background: transparent;
+    color: var(--l-ink-2);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .aurora .l-btn--primary:hover {
+      border-color: transparent;
+      background: var(--a-grad);
+      box-shadow: 0 10px 28px rgb(124 58 237 / 0.4);
+      filter: brightness(1.06);
+    }
+
+    .aurora .l-btn--secondary:hover {
+      border-color: rgb(124 58 237 / 0.45);
+      background: var(--a-glass-strong);
+      color: var(--a-accent);
+    }
+
+    .aurora .l-btn--quiet:hover {
+      background: var(--a-tint);
+      color: var(--l-ink);
+    }
+  }
+
+  .aurora .l-btn[aria-disabled],
+  .aurora .l-btn:disabled {
+    box-shadow: none;
+    filter: none;
+  }
+
+  .aurora .l-input,
+  .aurora .l-select {
+    border-color: var(--a-tint-border);
+    border-radius: 14px;
+    background: var(--a-glass-strong);
+  }
+
+  .aurora .l-input:focus-visible,
+  .aurora .l-select:focus-visible {
+    outline: 2px solid var(--a-violet);
+    outline-offset: 1px;
+  }
+
+  /* Cycle day cells */
+  .aurora .day-cells {
+    gap: 3px;
+  }
+
+  .aurora .day-cells > span {
+    border-radius: 4px;
+    background: var(--a-tint);
+  }
+
+  .aurora .day-cells > span[data-on] {
+    background: linear-gradient(180deg, #7c3aed, #4169e1);
+  }
+
+  /* Dialogs and sheets */
+  .aurora .exit-dialog {
+    border: 1px solid var(--a-glass-border);
+    border-radius: 28px;
+    background: var(--a-glass-strong);
+    box-shadow: var(--a-shadow-lg);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+
+  .aurora .exit-dialog::backdrop {
+    background: rgb(10 9 19 / 0.5);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  /* ---- Shell ------------------------------------------------------------- */
+  .a-side {
+    border-radius: 26px;
+  }
+
+  .a-side-link {
+    position: relative;
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 14px;
+    padding: 0 0.75rem;
+    color: var(--l-ink-2);
+    font-size: 0.875rem;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .a-side-link > svg {
+    flex-shrink: 0;
+    color: var(--l-ink-3);
+    transition: color 150ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .a-side-link:hover {
+      background: var(--a-tint);
+      color: var(--l-ink);
+    }
+  }
+
+  .a-side-link[aria-current] {
+    background: var(--a-grad-soft);
+    color: var(--l-ink);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--a-tint-border);
+  }
+
+  .a-side-link[aria-current] > svg {
+    color: var(--a-accent);
+  }
+
+  .a-side-link[aria-current]::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--a-grad);
+  }
+
+  .a-tabbar {
+    border-radius: 24px;
+  }
+
+  .a-tab {
+    position: relative;
+    display: flex;
+    min-height: 3.5rem;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    color: var(--l-ink-3);
+    font-size: 0.6875rem;
+  }
+
+  .a-tab > svg {
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .a-tab[aria-current],
+  .a-tab[data-active] {
+    color: var(--a-accent);
+    font-weight: 600;
+  }
+
+  .a-tab[aria-current] > svg,
+  .a-tab[data-active] > svg {
+    transform: translateY(-1px);
+  }
+
+  .a-tab[aria-current]::before,
+  .a-tab[data-active]::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 2.75rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    background: var(--a-tint);
+    transform: translateX(-50%);
+  }
+
+  .a-tab > * {
+    position: relative;
+  }
+
+  /* KPI / figure tiles used by the overview pages */
+  .a-kpi {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 1.25rem;
+  }
+
+  .a-kpi[data-lead]::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--a-grad);
+  }
+
+  .a-panel {
+    border-radius: 24px;
+    padding: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .a-panel {
+      padding: 1.75rem;
+    }
+  }
+
   /* ---- Reduced motion: nothing loops, nothing hides ---------------------- */
   @media (prefers-reduced-motion: reduce) {
     .a-ambient > span,
@@ -895,4 +1185,50 @@ html:has(.aurora) body {
   50% {
     transform: translateY(10px) rotate(2deg);
   }
+}
+
+/* ---- Portal section panels (unlayered: must beat the page utilities) ------
+   Any block that opens with the section rule (.border-ink.border-t-2 as its
+   first child) is lifted onto a glass panel; the rule itself is dropped. */
+.aurora-portal :is(section, div, form, fieldset):has(> .border-ink.border-t-2:first-child) {
+  border: 1px solid var(--a-glass-border);
+  border-radius: 24px;
+  background: var(--a-glass);
+  box-shadow: var(--a-shadow);
+  padding: 1.25rem;
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+
+@media (min-width: 768px) {
+  .aurora-portal :is(section, div, form, fieldset):has(> .border-ink.border-t-2:first-child) {
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+.aurora-portal
+  :is(section, div, form, fieldset):has(> .border-ink.border-t-2:first-child)
+  > .border-ink.border-t-2:first-child {
+  border-top: 0;
+  border-image: none;
+  padding-top: 0;
+}
+
+.aurora-portal .a-kpi dd > span:first-child {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Portal form controls: one corner language for every hand-rolled field. */
+.aurora-portal
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], .rounded-full),
+    select,
+    textarea
+  ) {
+  border-radius: 12px;
+}
+
+/* Hard ink rules (table heads, totals) soften to the strong hairline. */
+.aurora-portal .border-ink:not(.border-t-2) {
+  border-color: var(--l-rule-strong);
 }

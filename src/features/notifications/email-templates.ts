@@ -301,32 +301,89 @@ export function renderEmail(
 
   const rowHtml = rows
     .map(
-      ([k, v]) =>
-        `<tr><td style="padding:8px 0;border-top:1px solid #1E293B;font-size:13px;color:#94A3B8">${escapeHtml(k)}</td>` +
-        `<td style="padding:8px 0;border-top:1px solid #1E293B;font-size:13px;color:#F8FAFC;text-align:right;word-break:break-all">${escapeHtml(v)}</td></tr>`,
+      ([k, v], i) =>
+        `<tr><td style="padding:11px 0;${i ? `border-top:1px solid ${C.rule};` : ""}font-size:13px;color:${C.ink3}">${escapeHtml(k)}</td>` +
+        `<td style="padding:11px 0 11px 12px;${i ? `border-top:1px solid ${C.rule};` : ""}font-size:13px;font-weight:600;color:${C.ink};text-align:right;word-break:break-all">${escapeHtml(v)}</td></tr>`,
     )
     .join("");
 
-  const html = `<!doctype html>
-<html>
-  <body style="margin:0;padding:24px;background:#090D16;font-family:Arial,Helvetica,sans-serif;color:#E5E7EB">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background:#111827;border:1px solid #1E293B;border-radius:14px">
-      <tr><td style="padding:32px">
-        <p style="margin:0 0 4px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#10B981">${escapeHtml(opts.appName)}</p>
-        <h1 style="margin:0 0 16px;font-size:20px;color:#F8FAFC">${escapeHtml(s.heading)}</h1>
-        <p style="margin:0 0 20px;font-size:14px;line-height:22px;color:#CBD5E1">${escapeHtml(s.intro)}</p>
-        ${rows.length ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px">${rowHtml}</table>` : ""}
-        ${s.note ? `<p style="margin:0 0 20px;font-size:13px;line-height:20px;color:#94A3B8">${escapeHtml(s.note)}</p>` : ""}
-        ${
-          s.cta
-            ? `<a href="${escapeHtml(s.cta.href)}" style="display:inline-block;background:#10B981;color:#090D16;font-weight:bold;font-size:14px;text-decoration:none;padding:12px 20px;border-radius:8px">${escapeHtml(s.cta.label)}</a>`
-            : ""
-        }
-        <p style="margin:24px 0 0;font-size:12px;line-height:18px;color:#64748B">Returns are variable and not guaranteed. Capital is at risk. This is a service email about your account.</p>
+  const html = emailShell({
+    appName: opts.appName,
+    preheader: s.intro,
+    body: `
+          <h1 style="margin:0 0 14px;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-0.4px;color:${C.ink}">${escapeHtml(s.heading)}</h1>
+          <p style="margin:0 0 24px;font-size:15px;line-height:24px;color:${C.ink2}">${escapeHtml(s.intro)}</p>
+          ${rows.length ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 24px;background:${C.tint};border:1px solid ${C.rule};border-radius:16px"><tr><td style="padding:6px 18px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rowHtml}</table></td></tr></table>` : ""}
+          ${s.note ? `<p style="margin:0 0 24px;font-size:13px;line-height:20px;color:${C.ink3}">${escapeHtml(s.note)}</p>` : ""}
+          ${s.cta ? emailButton(s.cta.href, s.cta.label) : ""}`,
+  });
+
+  return { subject: s.subject, text, html };
+}
+
+/* ---- Aurora email frame ---------------------------------------------------
+   Light pearl canvas, white card with a blue→violet→magenta edge, pill CTA.
+   Table layout and inline styles only; gradients carry a solid violet
+   fallback for clients that drop background-image. */
+
+const C = {
+  canvas: "#f4f2ee",
+  card: "#ffffff",
+  tint: "#f8f7f5",
+  rule: "#e8e5df",
+  ink: "#0f0e0d",
+  ink2: "#4a4844",
+  ink3: "#6b675f",
+  violet: "#6d28d9",
+  grad: "linear-gradient(135deg,#4169e1 0%,#7c3aed 55%,#c026d3 100%)",
+};
+
+const FONT = "'Helvetica Neue',Helvetica,Arial,sans-serif";
+
+export function emailButton(href: string, label: string): string {
+  return `<a href="${escapeHtml(href)}" style="display:inline-block;background-color:${C.violet};background-image:${C.grad};color:#ffffff;font-family:${FONT};font-weight:700;font-size:14px;line-height:20px;text-decoration:none;padding:13px 26px;border-radius:999px">${escapeHtml(label)}</a>`;
+}
+
+/** Shared frame for every transactional email; `body` is trusted HTML. */
+export function emailShell({
+  appName,
+  preheader,
+  body,
+}: {
+  appName: string;
+  preheader?: string;
+  body: string;
+}): string {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+  </head>
+  <body style="margin:0;padding:0;background:${C.canvas};font-family:${FONT};color:${C.ink}">
+    ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preheader)}</div>` : ""}
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.canvas}">
+      <tr><td align="center" style="padding:36px 16px">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px">
+          <tr><td style="padding:0 4px 18px">
+            <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+              <td style="width:30px;height:30px;border-radius:9px;background-color:${C.violet};background-image:${C.grad};font-size:0;line-height:0">&nbsp;</td>
+              <td style="padding-left:10px;font-size:17px;font-weight:700;letter-spacing:-0.3px;color:${C.ink}">${escapeHtml(appName)}</td>
+            </tr></table>
+          </td></tr>
+          <tr><td style="background:${C.card};border:1px solid ${C.rule};border-radius:24px;overflow:hidden">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+              <tr><td style="height:4px;background-color:${C.violet};background-image:${C.grad};font-size:0;line-height:0">&nbsp;</td></tr>
+              <tr><td style="padding:34px 32px 36px">${body}
+              </td></tr>
+            </table>
+          </td></tr>
+          <tr><td style="padding:20px 8px 0;font-size:12px;line-height:18px;color:${C.ink3};text-align:center">Returns are variable and not guaranteed. Capital is at risk.<br>This is a service email about your ${escapeHtml(appName)} account.</td></tr>
+        </table>
       </td></tr>
     </table>
   </body>
 </html>`;
-
-  return { subject: s.subject, text, html };
 }
